@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace NogginSign.Constants
 {
-    class Colours
+    public static class Colours
     {
         // Colours
         public const string RED       = "\u001C1";
