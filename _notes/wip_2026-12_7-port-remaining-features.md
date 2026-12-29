@@ -79,6 +79,10 @@ None at the moment.
 - 2026-12-29 — Group 1: added `ClearMemory`, `SoftReset` and `Beep`. `Sign.Send` waits 1 second after `ClearMemory`, which blocks the calling thread. `Beep` throws `ArgumentOutOfRangeException` for settings out of range, where Python silently changes them. All 38 tests pass. Nothing has been tried on a real sign.
 - 2026-12-29 — Added `beep`, `reset` and `clear-memory` to the command line tool, so group 1 can be checked on a real sign.
 - 2026-12-29 — Tested `beep` on a real sign (COM7, through a Prolific USB to serial adapter) and it works. Pitches 0 and 254 sound the same, so this sign ignores the pitch.
+- 2026-12-29 — Sent `reset` to the same sign and it restarted. Not confirmed: whether its message survived. Also sent `clear-memory`, then "Hello", without errors, but what the sign showed hasn't been confirmed.
+- 2026-12-29 — Group 2: added `SignString`, `AllocateMemory` and `SetRunSequence`, and a size for `SignText`. Both kinds of file now share the base class `SignFile`. `Sign.Send` also waits 1 second after `AllocateMemory`, as a precaution, because it starts with the same code as clearing memory. Unusable or repeated labels, and allocating no files, throw an exception. All 53 tests pass.
+- 2026-12-29 — Added the string example to the command line tool (`string-setup` and `string-update`) and the WPF example app.
+- 2026-12-29 — Tested the command line string example on the real sign: allocation, the run sequence, and updating a string inside a text all work. The WPF buttons haven't been tried.
 
 ---
 
@@ -86,7 +90,7 @@ None at the moment.
 
 - [x] Group 1: basic commands
 - [ ] Check group 1 on a real sign, using the command line tool
-- [ ] Group 2: strings, allocation and run sequence
+- [x] Group 2: strings, allocation and run sequence
 - [ ] Group 3: date and time
 - [ ] Create the issue for direct USB
 - [ ] Check groups 2 and 3 on a real sign

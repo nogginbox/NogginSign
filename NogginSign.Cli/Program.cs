@@ -15,6 +15,11 @@ const string Usage = @"Sends test messages to a sign.
   beep --port <name>           Make the sign beep
   reset --port <name>          Reset the sign, keeping its messages
   clear-memory --port <name>   Erase all the messages stored on the sign
+  string-setup <text> --port <name>
+                               Show text with a string inside it, where {} is.
+                               Erases all the messages stored on the sign.
+  string-update <value> --port <name>
+                               Change the string, without sending the text again
 
 Options for send:
   --position <name>            Such as Fill (default) or MiddleLine
@@ -55,11 +60,36 @@ try
 				throw new ArgumentException("Give the text to send, such as: send \"Hello\" --port COM6");
 			}
 			var options = ReadOptions(args.Skip(2), "--port", "--position", "--mode", "--colour", "--dry-run");
-			await Send(CreateMessage(args[1], options), options);
+			await Send(options, CreateMessage(args[1], options));
 			return 0;
 
 		case "clear":
 			await SendSimple(new SignText(null, priority: true));
+			return 0;
+
+		case "string-setup":
+			if (args.Length < 2 || !args[1].Contains("{}"))
+			{
+				throw new ArgumentException("Give text with {} where the string goes, such as: string-setup \"Temperature: {}\" --port COM6");
+			}
+			var value = CreateString("-");
+			var template = new SignText(args[1].Replace("{}", value.InsertCode), mode: Mode.NormalHold);
+			await Send(
+				ReadOptions(args.Skip(2), "--port", "--dry-run"),
+				new AllocateMemory(template, value),
+				value,
+				template,
+				new SetRunSequence(new[] { template }),
+				// A priority message would hide the text
+				new SignText(null, priority: true));
+			return 0;
+
+		case "string-update":
+			if (args.Length < 2 || args[1].StartsWith("--"))
+			{
+				throw new ArgumentException("Give the new value, such as: string-update 21 --port COM6");
+			}
+			await Send(ReadOptions(args.Skip(2), "--port", "--dry-run"), CreateString(args[1]));
 			return 0;
 
 		case "beep":
@@ -112,14 +142,23 @@ SignText CreateMessage(string text, Dictionary<string, string> options)
 
 Task SendSimple(ISignCommand command)
 {
-	return Send(command, ReadOptions(args.Skip(1), "--port", "--dry-run"));
+	return Send(ReadOptions(args.Skip(1), "--port", "--dry-run"), command);
 }
 
-static async Task Send(ISignCommand command, Dictionary<string, string> options)
+// The size is fixed when string-setup allocates it, so setting it here rejects updates that are too long
+static SignString CreateString(string value)
+{
+	return new SignString(value, size: 32);
+}
+
+static async Task Send(Dictionary<string, string> options, params ISignCommand[] commands)
 {
 	if (options.ContainsKey("--dry-run"))
 	{
-		Console.WriteLine($"Not sent: {new FakeSign().Send(command)}");
+		foreach (var command in commands)
+		{
+			Console.WriteLine($"Not sent: {new FakeSign().Send(command)}");
+		}
 		return;
 	}
 
@@ -139,11 +178,13 @@ static async Task Send(ISignCommand command, Dictionary<string, string> options)
 		throw new TimeoutException($"{portName} is not responding. Is the sign on a different port?", ex);
 	}
 
-	var packet = sign.Send(command);
+	foreach (var command in commands)
+	{
+		Console.WriteLine($"Sent to {portName}: {sign.Send(command)}");
+	}
 
 	// Closing the port can discard data that is still being transmitted
 	await Task.Delay(500);
-	Console.WriteLine($"Sent to {portName}: {packet}");
 }
 
 static Dictionary<string, string> ReadOptions(IEnumerable<string> arguments, params string[] allowed)

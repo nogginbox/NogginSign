@@ -12,7 +12,7 @@ namespace NogginSign
 		private const int WriteTimeoutMilliseconds = 3000;
 
 		/// <summary>
-		/// How long the sign needs after its memory is cleared, before anything else is sent
+		/// How long the sign needs after its memory is cleared or allocated, before anything else is sent
 		/// </summary>
 		private const int ClearMemoryDelayMilliseconds = 1000;
 
@@ -74,7 +74,7 @@ namespace NogginSign
 				throw new NogginSignConnectionException($"Could not send to {_port.PortName}. {ex.Message}", ex);
 			}
 
-			if (command is ClearMemory)
+			if (command is ClearMemory || command is AllocateMemory)
 			{
 				Thread.Sleep(ClearMemoryDelayMilliseconds);
 			}

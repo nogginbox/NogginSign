@@ -42,6 +42,8 @@ public partial class MainWindow : Window
 	/// </summary>
 	private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(10);
 
+	private const int StringSize = 32;
+
 	private Sign _sign;
 
 	private string _signPortName;
@@ -90,12 +92,6 @@ public partial class MainWindow : Window
 
 	private async void OnSend(object sender, RoutedEventArgs e)
 	{
-		if (!(SignPort.SelectedItem is SerialPortInfo port))
-		{
-			ShowStatus("Choose the port that the sign is on.", isError: true);
-			return;
-		}
-
 		var colour = TextColour.SelectedItem as Item<string>;
 		string text;
 		if (colour == AllColours)
@@ -120,13 +116,81 @@ public partial class MainWindow : Window
 
 		var command = new SignText(text, position: position, mode: mode, priority: true);
 
-		SendButton.IsEnabled = false;
+		await SendCommands(text.Length == 0 ? "Cleared the message" : "Sent", command);
+	}
+
+	private async void OnStringSetup(object sender, RoutedEventArgs e)
+	{
+		if (!StringTemplate.Text.Contains("{}"))
+		{
+			ShowStatus("Put {} in the text, where the string should go.", isError: true);
+			return;
+		}
+
+		if (!TryCreateString(out var value))
+		{
+			return;
+		}
+
+		var answer = MessageBox.Show(this, "This erases all the messages stored on the sign. Do you want to continue?",
+			"Set up string example", MessageBoxButton.OKCancel, MessageBoxImage.Warning);
+		if (answer != MessageBoxResult.OK)
+		{
+			return;
+		}
+
+		var template = new SignText(StringTemplate.Text.Replace("{}", value.InsertCode), mode: Mode.NormalHold);
+		await SendCommands("Set up the text and string",
+			new AllocateMemory(template, value),
+			value,
+			template,
+			new SetRunSequence(new[] { template }),
+			// A priority message would hide the text
+			new SignText(null, priority: true));
+	}
+
+	private async void OnStringUpdate(object sender, RoutedEventArgs e)
+	{
+		if (TryCreateString(out var value))
+		{
+			await SendCommands("Updated the string", value);
+		}
+	}
+
+	private bool TryCreateString(out SignString value)
+	{
+		try
+		{
+			// The size is fixed when the string is allocated, so setting it here rejects updates that are too long
+			value = new SignString(StringValue.Text, size: StringSize);
+			return true;
+		}
+		catch (ArgumentException)
+		{
+			ShowStatus($"The string can't be longer than {StringSize} characters.", isError: true);
+			value = null;
+			return false;
+		}
+	}
+
+	/// <summary>
+	/// Sends commands to the chosen port and shows what happened
+	/// </summary>
+	private async Task SendCommands(string doneMessage, params ISignCommand[] commands)
+	{
+		if (!(SignPort.SelectedItem is SerialPortInfo port))
+		{
+			ShowStatus("Choose the port that the sign is on.", isError: true);
+			return;
+		}
+
+		SetSendingEnabled(false);
 		ShowStatus($"Sending to {port.PortName}...");
 		try
 		{
-			var signOutput = await SendInBackground(port.PortName, command);
+			var signOutput = await SendInBackground(port.PortName, commands);
 			Console.WriteLine($"Sign command: {signOutput}");
-			ShowStatus(text.Length == 0 ? $"Cleared the message on {port.PortName}." : $"Sent to {port.PortName}.");
+			ShowStatus($"{doneMessage} on {port.PortName}.");
 		}
 		catch (Exception ex) when (ex is NogginSignException || ex is TimeoutException)
 		{
@@ -134,11 +198,18 @@ public partial class MainWindow : Window
 		}
 		finally
 		{
-			SendButton.IsEnabled = true;
+			SetSendingEnabled(true);
 		}
 	}
 
-	private async Task<string> SendInBackground(string portName, ISignCommand command)
+	private void SetSendingEnabled(bool isEnabled)
+	{
+		SendButton.IsEnabled = isEnabled;
+		StringSetupButton.IsEnabled = isEnabled;
+		StringUpdateButton.IsEnabled = isEnabled;
+	}
+
+	private async Task<string> SendInBackground(string portName, ISignCommand[] commands)
 	{
 		if (_sign == null || _signPortName != portName)
 		{
@@ -154,7 +225,7 @@ public partial class MainWindow : Window
 			{
 				sign.Connect();
 			}
-			return sign.Send(command);
+			return String.Join(" ", commands.Select(sign.Send));
 		});
 
 		if (await Task.WhenAny(sending, Task.Delay(SendTimeout)) != sending)

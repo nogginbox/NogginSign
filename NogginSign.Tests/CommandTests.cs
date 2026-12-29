@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NogginSign.Constants;
+using System;
 using Xunit;
 
 namespace NogginSign.Tests
@@ -9,6 +10,92 @@ namespace NogginSign.Tests
 		public void Clear_memory()
 		{
 			Assert.Equal("_01Z00_02E$_04", new ClearMemory().ToString());
+		}
+
+		[Fact]
+		public void Write_string()
+		{
+			Assert.Equal("_01Z00_02G6hello_04", new SignString("hello", "6").ToString());
+		}
+
+		[Fact]
+		public void String_in_text()
+		{
+			var name = new SignString("Ann", "6");
+			var text = new SignText($"Hi {name.InsertCode}!", mode: Mode.NormalHold);
+
+			Assert.Equal("_01Z00_02AA_1B0bHi _106!_04", text.ToString());
+		}
+
+		[Fact]
+		public void Allocate_memory()
+		{
+			var command = new AllocateMemory(new SignText("Hi"), new SignString("hello", "6"));
+
+			Assert.Equal("_01Z00_02E$AAU0040FFFF6BL00200000_04", command.ToString());
+		}
+
+		[Fact]
+		public void Allocate_memory_with_unusable_files_throws()
+		{
+			Assert.Throws<ArgumentException>(() => new AllocateMemory());
+			Assert.Throws<ArgumentException>(() => new AllocateMemory(new SignText("Hi", "1"), new SignString("hello", "1")));
+			Assert.Throws<ArgumentException>(() => new AllocateMemory(new SignText("Hi", priority: true)));
+			Assert.Throws<ArgumentException>(() => new AllocateMemory(new SignString("hello", "0")));
+			Assert.Throws<ArgumentException>(() => new AllocateMemory(new SignString("hello", "12")));
+			Assert.Throws<ArgumentException>(() => new AllocateMemory(new SignFile[] { null }));
+		}
+
+		[Theory]
+		[InlineData(false, "U")]
+		[InlineData(true, "L")]
+		public void Run_sequence(bool locked, string expected)
+		{
+			var command = new SetRunSequence(new[] { new SignText("Hi"), new SignText("Bye", "B") }, locked);
+
+			Assert.Equal($"_01Z00_02E.T{expected}AB_04", command.ToString());
+		}
+
+		[Fact]
+		public void Run_sequence_of_one_text()
+		{
+			Assert.Equal("_01Z00_02E.TUA_04", new SetRunSequence(new[] { new SignText("Hi") }).ToString());
+		}
+
+		[Fact]
+		public void Run_sequence_without_texts_throws()
+		{
+			Assert.Throws<ArgumentException>(() => new SetRunSequence(Array.Empty<SignText>()));
+		}
+
+		[Theory]
+		[InlineData(0, null, 64, 32)]
+		[InlineData(64, null, 64, 64)]
+		[InlineData(100, null, 100, 100)]
+		[InlineData(10, 10, 10, 10)]
+		[InlineData(125, null, 125, 125)]
+		public void Sizes(int length, int? size, int expectedText, int expectedString)
+		{
+			var data = new string('x', length);
+
+			Assert.Equal(expectedText, new SignText(data, size: size).Size);
+			Assert.Equal(expectedString, new SignString(data, size: size).Size);
+		}
+
+		[Fact]
+		public void Data_longer_than_its_size_throws()
+		{
+			Assert.Throws<ArgumentException>(() => new SignText("Hello", size: 4));
+			Assert.Throws<ArgumentException>(() => new SignString("Hello", size: 4));
+			Assert.Throws<ArgumentException>(() => new SignString(new string('x', 126)));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new SignString("", size: 0));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new SignString("", size: 126));
+		}
+
+		[Fact]
+		public void Texts_can_be_longer_than_strings()
+		{
+			Assert.Equal(300, new SignText(new string('x', 300)).Size);
 		}
 
 		[Fact]
