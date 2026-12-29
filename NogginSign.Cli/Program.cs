@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO.Ports;
 using System.Linq;
-using System.Threading;
+using System.Threading.Tasks;
 
 const string Usage = @"Sends test messages to a sign.
 
@@ -52,12 +52,12 @@ try
 				throw new ArgumentException("Give the text to send, such as: send \"Hello\" --port COM6");
 			}
 			var options = ReadOptions(args.Skip(2), "--port", "--position", "--mode", "--colour", "--dry-run");
-			Send(CreateMessage(args[1], options), options);
+			await Send(CreateMessage(args[1], options), options);
 			return 0;
 
 		case "clear":
 			var clearOptions = ReadOptions(args.Skip(1), "--port", "--dry-run");
-			Send(new SignText(null, priority: true), clearOptions);
+			await Send(new SignText(null, priority: true), clearOptions);
 			return 0;
 
 		case null:
@@ -70,7 +70,7 @@ try
 			throw new ArgumentException($"Unknown command '{args[0]}'. Use --help to see the commands.");
 	}
 }
-catch (Exception ex) when (ex is ArgumentException || ex is NogginSignException)
+catch (Exception ex) when (ex is ArgumentException || ex is NogginSignException || ex is TimeoutException)
 {
 	Console.Error.WriteLine(ex.Message);
 	return 1;
@@ -96,7 +96,7 @@ SignText CreateMessage(string text, Dictionary<string, string> options)
 	return new SignText(colour + text, position: position, mode: mode, priority: true);
 }
 
-static void Send(ISignCommand command, Dictionary<string, string> options)
+static async Task Send(ISignCommand command, Dictionary<string, string> options)
 {
 	if (options.ContainsKey("--dry-run"))
 	{
@@ -110,11 +110,20 @@ static void Send(ISignCommand command, Dictionary<string, string> options)
 	}
 
 	using var sign = new Sign(portName);
-	sign.Connect();
+	try
+	{
+		// Opening a port has no timeout of its own, and can hang on a Bluetooth port with nothing connected
+		await Task.Run(sign.Connect).WaitAsync(TimeSpan.FromSeconds(10));
+	}
+	catch (TimeoutException ex)
+	{
+		throw new TimeoutException($"{portName} is not responding. Is the sign on a different port?", ex);
+	}
+
 	var packet = sign.Send(command);
 
 	// Closing the port can discard data that is still being transmitted
-	Thread.Sleep(500);
+	await Task.Delay(500);
 	Console.WriteLine($"Sent to {portName}: {packet}");
 }
 
