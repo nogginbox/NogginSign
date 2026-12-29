@@ -83,6 +83,7 @@ None at the moment.
 - 2026-12-29 — Group 2: added `SignString`, `AllocateMemory` and `SetRunSequence`, and a size for `SignText`. Both kinds of file now share the base class `SignFile`. `Sign.Send` also waits 1 second after `AllocateMemory`, as a precaution, because it starts with the same code as clearing memory. Unusable or repeated labels, and allocating no files, throw an exception. All 53 tests pass.
 - 2026-12-29 — Added the string example to the command line tool (`string-setup` and `string-update`) and the WPF example app.
 - 2026-12-29 — Tested the command line string example on the real sign: allocation, the run sequence, and updating a string inside a text all work. The WPF buttons haven't been tried.
+- 2026-12-29 — Group 3: added `SetDate`, `SetDayOfWeek`, `SetTime`, `SetTimeFormat` and `ClockCodes`. The date and time must be given, such as `DateTime.Now`, where Python uses the current ones by default. Added a `clock` command to the command line tool. Tested on the real sign: the day, time and date are correct. Not checked: whether the date moves on by itself at midnight.
 
 ---
 
@@ -91,7 +92,8 @@ None at the moment.
 - [x] Group 1: basic commands
 - [ ] Check group 1 on a real sign, using the command line tool
 - [x] Group 2: strings, allocation and run sequence
-- [ ] Group 3: date and time
+- [x] Group 3: date and time
 - [ ] Create the issue for direct USB
-- [ ] Check groups 2 and 3 on a real sign
+- [x] Check group 3 on a real sign
+- [ ] Try the WPF string example on a real sign
 - [ ] Tick off the items in issue #7

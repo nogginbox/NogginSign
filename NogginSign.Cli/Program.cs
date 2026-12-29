@@ -15,6 +15,7 @@ const string Usage = @"Sends test messages to a sign.
   beep --port <name>           Make the sign beep
   reset --port <name>          Reset the sign, keeping its messages
   clear-memory --port <name>   Erase all the messages stored on the sign
+  clock --port <name>          Set the sign's clock from this computer and show it
   string-setup <text> --port <name>
                                Show text with a string inside it, where {} is.
                                Erases all the messages stored on the sign.
@@ -90,6 +91,19 @@ try
 				throw new ArgumentException("Give the new value, such as: string-update 21 --port COM6");
 			}
 			await Send(ReadOptions(args.Skip(2), "--port", "--dry-run"), CreateString(args[1]));
+			return 0;
+
+		case "clock":
+			var clockOptions = ReadOptions(args.Skip(1), "--port", "--dry-run");
+			var now = DateTime.Now;
+			var clockText = $"{ClockCodes.Date(DateFormat.DayOfWeek)} {ClockCodes.TIME} {ClockCodes.Date(DateFormat.DayMonthYearSlashes)}";
+			await Send(
+				clockOptions,
+				new SetDate(now),
+				new SetDayOfWeek(now.DayOfWeek),
+				new SetTime(now),
+				new SetTimeFormat(TimeFormat.TwentyFourHour),
+				new SignText(clockText, priority: true));
 			return 0;
 
 		case "beep":
