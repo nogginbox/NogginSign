@@ -84,6 +84,7 @@ None at the moment.
 - 2026-12-29 — Added the string example to the command line tool (`string-setup` and `string-update`) and the WPF example app.
 - 2026-12-29 — Tested the command line string example on the real sign: allocation, the run sequence, and updating a string inside a text all work. The WPF buttons haven't been tried.
 - 2026-12-29 — Group 3: added `SetDate`, `SetDayOfWeek`, `SetTime`, `SetTimeFormat` and `ClockCodes`. The date and time must be given, such as `DateTime.Now`, where Python uses the current ones by default. Added a `clock` command to the command line tool. Tested on the real sign: the day, time and date are correct. Not checked: whether the date moves on by itself at midnight.
+- 2026-12-29 — Combined the WPF app's string example with its standard message. Text containing `{}` is sent with a value that can then be updated, and other text is sent as a priority message as before. The update button only works after the text has been sent from the same window, because the sign needs memory for the value. Tested on the real sign, and it works.
 
 ---
 
@@ -95,5 +96,5 @@ None at the moment.
 - [x] Group 3: date and time
 - [ ] Create the issue for direct USB
 - [x] Check group 3 on a real sign
-- [ ] Try the WPF string example on a real sign
+- [x] Try the WPF string example on a real sign
 - [ ] Tick off the items in issue #7
