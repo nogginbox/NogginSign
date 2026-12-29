@@ -49,11 +49,17 @@ dotnet run --project NogginSign.Cli -- ports
 dotnet run --project NogginSign.Cli -- send "Hello" --port COM6
 dotnet run --project NogginSign.Cli -- send "Hello" --port COM6 --colour red --mode NormalHold --position MiddleLine
 dotnet run --project NogginSign.Cli -- clear --port COM6
+dotnet run --project NogginSign.Cli -- beep --port COM6
+dotnet run --project NogginSign.Cli -- reset --port COM6
+dotnet run --project NogginSign.Cli -- clear-memory --port COM6
 ```
 
-`ports` lists the serial ports, `send` shows a message and `clear` removes it. Add `--dry-run` to
-`send` or `clear` to see the packet without sending it, which doesn't need a port. Use `--help` to
-see all the options.
+`ports` lists the serial ports, `send` shows a message and `clear` removes it. `beep` makes the sign
+beep and `reset` restarts it without losing its messages. `clear-memory` erases all the messages
+stored on the sign, without asking first.
+
+Add `--dry-run` to any command except `ports` to see the packet without sending it, which doesn't
+need a port. Use `--help` to see all the options.
 
 ## Differences from the Python library
 

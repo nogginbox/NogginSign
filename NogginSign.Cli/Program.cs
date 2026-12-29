@@ -12,13 +12,16 @@ const string Usage = @"Sends test messages to a sign.
   ports                        List the serial ports
   send <text> --port <name>    Send a message
   clear --port <name>          Clear the message
+  beep --port <name>           Make the sign beep
+  reset --port <name>          Reset the sign, keeping its messages
+  clear-memory --port <name>   Erase all the messages stored on the sign
 
 Options for send:
   --position <name>            Such as Fill (default) or MiddleLine
   --mode <name>                Such as NormalAutoMode (default) or NormalHold
   --colour <name>              Such as red or dimgreen
 
-Options for send and clear:
+Options for everything except ports:
   --dry-run                    Show the packet without sending it. No port is needed.";
 
 var colours = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -56,8 +59,19 @@ try
 			return 0;
 
 		case "clear":
-			var clearOptions = ReadOptions(args.Skip(1), "--port", "--dry-run");
-			await Send(new SignText(null, priority: true), clearOptions);
+			await SendSimple(new SignText(null, priority: true));
+			return 0;
+
+		case "beep":
+			await SendSimple(new Beep());
+			return 0;
+
+		case "reset":
+			await SendSimple(new SoftReset());
+			return 0;
+
+		case "clear-memory":
+			await SendSimple(new ClearMemory());
 			return 0;
 
 		case null:
@@ -94,6 +108,11 @@ SignText CreateMessage(string text, Dictionary<string, string> options)
 	}
 
 	return new SignText(colour + text, position: position, mode: mode, priority: true);
+}
+
+Task SendSimple(ISignCommand command)
+{
+	return Send(command, ReadOptions(args.Skip(1), "--port", "--dry-run"));
 }
 
 static async Task Send(ISignCommand command, Dictionary<string, string> options)
