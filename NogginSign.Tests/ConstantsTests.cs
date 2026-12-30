@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using NogginSign.Protocols;
-using NogginSign.Protocols.Constants;
+using NogginSign.Protocols.Alpha;
+using NogginSign.Protocols.Alpha.Constants;
 using NogginSign.Protocols.Exceptions;
 using Xunit;
 

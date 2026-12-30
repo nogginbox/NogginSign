@@ -1,8 +1,8 @@
-﻿using NogginSign.Protocols.Constants;
+﻿using NogginSign.Protocols.Alpha.Constants;
 using System.Globalization;
 using System.Text;
 
-namespace NogginSign.Protocols
+namespace NogginSign.Protocols.Alpha
 {
     /// <summary>
     /// Container for data to be sent to a sign device.

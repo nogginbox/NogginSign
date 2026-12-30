@@ -1,5 +1,6 @@
 using NogginSign.Protocols;
-using NogginSign.Protocols.Constants;
+using NogginSign.Protocols.Alpha;
+using NogginSign.Protocols.Alpha.Constants;
 using NogginSign.Protocols.Exceptions;
 using System;
 using System.Collections.Generic;

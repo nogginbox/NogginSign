@@ -1,9 +1,9 @@
-﻿using NogginSign.Protocols.Constants;
+﻿using NogginSign.Protocols.Alpha.Constants;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace NogginSign.Protocols
+namespace NogginSign.Protocols.Alpha
 {
 	/// <summary>
 	/// Sets which texts the sign shows, and in what order.

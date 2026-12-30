@@ -1,7 +1,7 @@
 ﻿using NogginSign.Protocols.Exceptions;
 using System.Text.RegularExpressions;
 
-namespace NogginSign.Protocols.Constants
+namespace NogginSign.Protocols.Alpha.Constants
 {
     public static class Colours
     {

@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace NogginSign.Protocols
+namespace NogginSign.Protocols.Alpha
 {
 	/// <summary>
 	/// A text or string that is stored in the sign's memory.

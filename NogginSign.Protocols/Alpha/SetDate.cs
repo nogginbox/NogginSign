@@ -1,8 +1,8 @@
-﻿using NogginSign.Protocols.Constants;
+﻿using NogginSign.Protocols.Alpha.Constants;
 using System;
 using System.Globalization;
 
-namespace NogginSign.Protocols
+namespace NogginSign.Protocols.Alpha
 {
 	/// <summary>
 	/// Sets the date on the sign's clock. Use <see cref="SetDayOfWeek"/> to set the day of the week.

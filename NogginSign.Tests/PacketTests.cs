@@ -1,5 +1,5 @@
-using NogginSign.Protocols;
-using NogginSign.Protocols.Constants;
+using NogginSign.Protocols.Alpha;
+using NogginSign.Protocols.Alpha.Constants;
 using Xunit;
 
 namespace NogginSign.Tests

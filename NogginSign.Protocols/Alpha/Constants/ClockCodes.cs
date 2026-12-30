@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace NogginSign.Protocols.Constants
+namespace NogginSign.Protocols.Alpha.Constants
 {
 	/// <summary>
 	/// Codes that show the sign's own clock. Put them in the text of a <see cref="SignText"/>.

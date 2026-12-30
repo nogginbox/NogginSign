@@ -1,6 +1,6 @@
-﻿using NogginSign.Protocols.Constants;
+﻿using NogginSign.Protocols.Alpha.Constants;
 
-namespace NogginSign.Protocols
+namespace NogginSign.Protocols.Alpha
 {
 	/// <summary>
 	/// Resets the sign without clearing its memory.

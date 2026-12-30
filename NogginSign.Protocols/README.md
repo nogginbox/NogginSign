@@ -5,7 +5,8 @@ implements the Alpha Communications Protocol.
 
 ```csharp
 using NogginSign.Protocols;
-using NogginSign.Protocols.Constants;
+using NogginSign.Protocols.Alpha;
+using NogginSign.Protocols.Alpha.Constants;
 
 using var sign = new Sign("COM6");
 sign.Connect();

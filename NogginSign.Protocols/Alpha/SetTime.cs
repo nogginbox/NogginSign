@@ -1,8 +1,8 @@
-﻿using NogginSign.Protocols.Constants;
+﻿using NogginSign.Protocols.Alpha.Constants;
 using System;
 using System.Globalization;
 
-namespace NogginSign.Protocols
+namespace NogginSign.Protocols.Alpha
 {
 	/// <summary>
 	/// Sets the time on the sign's clock.

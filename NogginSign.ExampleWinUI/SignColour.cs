@@ -1,6 +1,6 @@
 ﻿using Microsoft.UI.Xaml.Media;
-using NogginSign.Protocols;
-using NogginSign.Protocols.Constants;
+using NogginSign.Protocols.Alpha;
+using NogginSign.Protocols.Alpha.Constants;
 using System.Collections.Generic;
 using Windows.Foundation;
 using Windows.UI;

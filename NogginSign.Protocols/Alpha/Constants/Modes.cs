@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel;
 
-namespace NogginSign.Protocols.Constants
+namespace NogginSign.Protocols.Alpha.Constants
 {
     public enum Mode
     {

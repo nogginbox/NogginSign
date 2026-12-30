@@ -1,9 +1,9 @@
-﻿using NogginSign.Protocols.Constants;
+﻿using NogginSign.Protocols.Alpha.Constants;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace NogginSign.Protocols
+namespace NogginSign.Protocols.Alpha
 {
 	/// <summary>
 	/// Reserves space in the sign's memory for texts and strings.

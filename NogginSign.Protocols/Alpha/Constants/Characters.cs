@@ -1,4 +1,4 @@
-﻿namespace NogginSign.Protocols.Constants
+﻿namespace NogginSign.Protocols.Alpha.Constants
 {
     /// <summary>
     /// Extended characters.

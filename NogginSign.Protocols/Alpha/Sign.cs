@@ -5,7 +5,7 @@ using System.IO;
 using System.IO.Ports;
 using System.Threading;
 
-namespace NogginSign.Protocols
+namespace NogginSign.Protocols.Alpha
 {
 	public sealed class Sign : ISign, IDisposable
 	{

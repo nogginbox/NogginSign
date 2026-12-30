@@ -1,10 +1,10 @@
-﻿using NogginSign.Protocols.Constants;
+﻿using NogginSign.Protocols.Alpha.Constants;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace NogginSign.Protocols
+namespace NogginSign.Protocols.Alpha
 {
 	public class SignText : SignFile
     {

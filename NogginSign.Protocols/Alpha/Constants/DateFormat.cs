@@ -1,4 +1,4 @@
-﻿namespace NogginSign.Protocols.Constants
+﻿namespace NogginSign.Protocols.Alpha.Constants
 {
 	/// <summary>
 	/// How to show the date in a message. The values are the ones the sign uses.

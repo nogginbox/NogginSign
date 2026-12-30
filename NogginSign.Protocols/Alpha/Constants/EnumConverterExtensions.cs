@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace NogginSign.Protocols.Constants
+namespace NogginSign.Protocols.Alpha.Constants
 {
 	internal static class EnumConverterExtensions
     {

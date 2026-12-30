@@ -1,6 +1,6 @@
-﻿using NogginSign.Protocols.Constants;
+﻿using NogginSign.Protocols.Alpha.Constants;
 
-namespace NogginSign.Protocols
+namespace NogginSign.Protocols.Alpha
 {
 	/// <summary>
 	/// Part of a message, with its own position and mode. Use these with <see cref="SignText.FromSections"/>.
