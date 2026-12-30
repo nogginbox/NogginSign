@@ -1,7 +1,6 @@
-﻿namespace NogginSign.Protocols
+﻿namespace NogginSign.Protocols;
+
+public interface ISignCommand
 {
-	public interface ISignCommand
-    {
-        string ToString();
-    }
+    string ToString();
 }

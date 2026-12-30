@@ -1,8 +1,7 @@
-﻿namespace NogginSign.Protocols.Alpha.Constants
+﻿namespace NogginSign.Protocols.Alpha.Constants;
+
+public enum TimeFormat
 {
-	public enum TimeFormat
-	{
-		TwelveHour,
-		TwentyFourHour,
-	}
+	TwelveHour,
+	TwentyFourHour,
 }

@@ -4,98 +4,97 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace NogginSign.Protocols.Alpha
+namespace NogginSign.Protocols.Alpha;
+
+public class SignText : SignFile
 {
-	public class SignText : SignFile
+    private const int DefaultSize = 64;
+    private const int MaxSize = 0xFFFF;
+
+    public Mode Mode { get; }
+
+    public Position Position { get; }
+
+    /// <summary>
+    /// Is this message shown instead of all others
+    /// </summary>
+    public bool Priority { get; }
+
+    public string Text { get; }
+
+    private readonly Packet _packet;
+
+    /// <summary>
+    /// Creates a message for the sign.
+    /// The default position and mode are different from the Python library, which uses MiddleLine and NormalRotate.
+    /// </summary>
+    /// <param name="text">The message. Use null or an empty string with <paramref name="priority"/> to clear the priority message.</param>
+    /// <param name="label">The label of the file on the sign to write to. Not used for priority messages.</param>
+    /// <param name="position">Where to show the message</param>
+    /// <param name="mode">How to show the message</param>
+    /// <param name="priority">Show this message instead of all others</param>
+    /// <param name="size">
+    /// The most characters to make room for when this is allocated with <see cref="AllocateMemory"/>.
+    /// If this is not set it is 64, or longer if the message needs it.
+    /// </param>
+    public SignText(string text, string label = "A", Position position = Position.Fill, Mode mode = Mode.NormalAutoMode, bool priority = false, int? size = null)
+        : base(label, text, size, DefaultSize, MaxSize)
     {
-        private const int DefaultSize = 64;
-        private const int MaxSize = 0xFFFF;
+        Mode = mode;
+        Position = position;
+        Priority = priority;
+        Text = text;
 
-        public Mode Mode { get; }
+        var modeField = ToModeField(position, mode);
 
-        public Position Position { get; }
-
-        /// <summary>
-        /// Is this message shown instead of all others
-        /// </summary>
-        public bool Priority { get; }
-
-        public string Text { get; }
-
-        private readonly Packet _packet;
-
-        /// <summary>
-        /// Creates a message for the sign.
-        /// The default position and mode are different from the Python library, which uses MiddleLine and NormalRotate.
-        /// </summary>
-        /// <param name="text">The message. Use null or an empty string with <paramref name="priority"/> to clear the priority message.</param>
-        /// <param name="label">The label of the file on the sign to write to. Not used for priority messages.</param>
-        /// <param name="position">Where to show the message</param>
-        /// <param name="mode">How to show the message</param>
-        /// <param name="priority">Show this message instead of all others</param>
-        /// <param name="size">
-        /// The most characters to make room for when this is allocated with <see cref="AllocateMemory"/>.
-        /// If this is not set it is 64, or longer if the message needs it.
-        /// </param>
-        public SignText(string text, string label = "A", Position position = Position.Fill, Mode mode = Mode.NormalAutoMode, bool priority = false, int? size = null)
-            : base(label, text, size, DefaultSize, MaxSize)
-        {
-            Mode = mode;
-            Position = position;
-            Priority = priority;
-            Text = text;
-
-            var modeField = ToModeField(position, mode);
-
-            var content = !string.IsNullOrEmpty(Text)
-                ? $"{CommandCodes.WRITE_TEXT}{(priority ? "0" : Label)}{modeField}{Text}"
-                : $"{CommandCodes.WRITE_TEXT}{(priority ? "0" : Label)}";
-            _packet = new Packet(content);
-        }
-
-        /// <summary>
-        /// Creates a message from several sections, such as a top line and a bottom line that show at the same time.
-        /// The sign needs to be tall enough for two lines to do that.
-        /// Sections with the same position are shown one after the other.
-        /// </summary>
-        /// <param name="sections">The sections, in order. Any without text are left out.</param>
-        /// <param name="label">The label of the file on the sign to write to. Not used for priority messages.</param>
-        /// <param name="priority">Show this message instead of all others. This clears the priority message if no section has text.</param>
-        /// <param name="size">
-        /// The most characters to make room for when this is allocated with <see cref="AllocateMemory"/>.
-        /// Each section after the first uses at least three more than its text.
-        /// </param>
-        public static SignText FromSections(IEnumerable<TextSection> sections, string label = "A", bool priority = false, int? size = null)
-        {
-            var all = sections?.ToList();
-            if (all == null || all.Count == 0)
-            {
-                throw new ArgumentException("Give at least one section", nameof(sections));
-            }
-
-            var used = all.Where(s => !string.IsNullOrEmpty(s.Text)).ToList();
-            var first = used.FirstOrDefault() ?? all[0];
-            var others = used.Skip(1).Select(s => ToModeField(s.Position, s.Mode) + s.Text);
-
-            return new SignText(first.Text + string.Concat(others), label, first.Position, first.Mode, priority, size);
-        }
-
-        private static string ToModeField(Position position, Mode mode)
-        {
-            return $"{PacketConstants.ESC}{position.ToCode()}{mode.ToCode()}";
-        }
-
-        public override string ToString()
-        {
-            return _packet.ToString();
-        }
-
-        internal override string ToAllocation()
-        {
-            return $"{Label}A{CommandCodes.UNLOCKED}{Size.ToString("X4", CultureInfo.InvariantCulture)}FFFF";
-        }
-
+        var content = !string.IsNullOrEmpty(Text)
+            ? $"{CommandCodes.WRITE_TEXT}{(priority ? "0" : Label)}{modeField}{Text}"
+            : $"{CommandCodes.WRITE_TEXT}{(priority ? "0" : Label)}";
+        _packet = new Packet(content);
     }
+
+    /// <summary>
+    /// Creates a message from several sections, such as a top line and a bottom line that show at the same time.
+    /// The sign needs to be tall enough for two lines to do that.
+    /// Sections with the same position are shown one after the other.
+    /// </summary>
+    /// <param name="sections">The sections, in order. Any without text are left out.</param>
+    /// <param name="label">The label of the file on the sign to write to. Not used for priority messages.</param>
+    /// <param name="priority">Show this message instead of all others. This clears the priority message if no section has text.</param>
+    /// <param name="size">
+    /// The most characters to make room for when this is allocated with <see cref="AllocateMemory"/>.
+    /// Each section after the first uses at least three more than its text.
+    /// </param>
+    public static SignText FromSections(IEnumerable<TextSection> sections, string label = "A", bool priority = false, int? size = null)
+    {
+        var all = sections?.ToList();
+        if (all == null || all.Count == 0)
+        {
+            throw new ArgumentException("Give at least one section", nameof(sections));
+        }
+
+        var used = all.Where(s => !string.IsNullOrEmpty(s.Text)).ToList();
+        var first = used.FirstOrDefault() ?? all[0];
+        var others = used.Skip(1).Select(s => ToModeField(s.Position, s.Mode) + s.Text);
+
+        return new SignText(first.Text + string.Concat(others), label, first.Position, first.Mode, priority, size);
+    }
+
+    private static string ToModeField(Position position, Mode mode)
+    {
+        return $"{PacketConstants.ESC}{position.ToCode()}{mode.ToCode()}";
+    }
+
+    public override string ToString()
+    {
+        return _packet.ToString();
+    }
+
+    internal override string ToAllocation()
+    {
+        return $"{Label}A{CommandCodes.UNLOCKED}{Size.ToString("X4", CultureInfo.InvariantCulture)}FFFF";
+    }
+
 }
 
 

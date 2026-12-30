@@ -1,28 +1,27 @@
 ﻿using System.ComponentModel;
 
-namespace NogginSign.Protocols.Alpha.Constants
+namespace NogginSign.Protocols.Alpha.Constants;
+
+/// <summary>
+/// Display positions
+/// </summary>
+public enum Position
 {
-	/// <summary>
-	/// Display positions
-	/// </summary>
-	public enum Position
-	{
-		[Description("Middle line")]
-		MiddleLine,
+	[Description("Middle line")]
+	MiddleLine,
 
-		[Description("Top line")]
-		TopLine,
+	[Description("Top line")]
+	TopLine,
 
-		[Description("Bottom line")]
-		BottomLine,
+	[Description("Bottom line")]
+	BottomLine,
 
-		[Description("Fill")]
-		Fill,
+	[Description("Fill")]
+	Fill,
 
-		[Description("Left")]
-		Left,
+	[Description("Left")]
+	Left,
 
-		[Description("Right")]
-		Right     
-	}
+	[Description("Right")]
+	Right     
 }
