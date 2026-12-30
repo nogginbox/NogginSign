@@ -11,8 +11,10 @@
     <Version>0.2.0</Version>
     <Authors>Nogginbox</Authors>
     <Copyright>Copyright (c) 2009 Matt Sparks and alphasign contributors, 2019-2026 Garsonix Ltd</Copyright>
-    <Description>Send messages to LED signs from .NET. Supports Alpha American signs over a serial port, using the Alpha Communications Protocol.</Description>
-    <PackageTags>led;sign;alpha;betabrite;serial;rs232;protocol</PackageTags>
+    <Title>NogginSign.Protocols - Alpha Sign Communications Protocol</Title>
+    <Description>Control LED signs from .NET using the Alpha Sign Communications Protocol, over a serial (RS232) port. Send messages with colours, modes and positions, store texts and strings, and set the sign's clock. For Alpha American and compatible signs. Unofficial: not affiliated with the sign manufacturer.</Description>
+    <PackageTags>alpha-sign-communications-protocol;alpha;alphasign;alpha-american;betabrite;led-sign;led;sign;display;serial;rs232</PackageTags>
+    <PackageReleaseNotes>First NuGet release. Supports the Alpha Sign Communications Protocol over a serial port.</PackageReleaseNotes>
     <PackageProjectUrl>https://github.com/nogginbox/NogginSign</PackageProjectUrl>
     <RepositoryUrl>https://github.com/nogginbox/NogginSign</RepositoryUrl>
     <RepositoryType>git</RepositoryType>

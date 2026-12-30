@@ -1,7 +1,9 @@
 # NogginSign.Protocols
 
-Send messages to [Alpha American](http://www.alpha-american.com/) LED signs from .NET, over a serial port. It
-implements the Alpha Communications Protocol.
+Control LED signs from .NET using the **Alpha Sign Communications Protocol**, over a serial (RS232) port. It is for
+[Alpha American](http://www.alpha-american.com/) and compatible signs.
+
+This is an unofficial library, and isn't affiliated with the sign manufacturer.
 
 ```csharp
 using NogginSign.Protocols;
@@ -15,6 +17,20 @@ sign.Send(new SignText($"{Colours.RED}Hello", priority: true));
 
 To see what would be sent without a sign, use `new FakeSign()`. Its `Send` returns the packet and doesn't send
 anything.
+
+## What it supports
+
+- Messages with colours, fonts, speeds, modes and positions
+- Several sections in one message, such as a top and a bottom line
+- Stored texts and strings, so you can change a value without sending the whole message again
+- Setting the sign's clock, and showing the time and date
+- Beep, reset and clear memory
+
+It can't read from the sign, send pictures or connect to a sign directly by USB. A USB to RS232 adapter works,
+because it is a serial port.
+
+Messages with several sections have been tested on an Aspect TeleCaster. The other features follow the protocol manual
+and the original Python library, and not every sign supports all of them.
 
 ## More information
 
