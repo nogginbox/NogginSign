@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>NogginSign.Protocols</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Nogginbox</Authors>
+    <Copyright>Copyright (c) 2009 Matt Sparks and alphasign contributors, 2019-2026 Garsonix Ltd</Copyright>
+    <Description>Send messages to LED signs from .NET. Supports Alpha American signs over a serial port, using the Alpha Communications Protocol.</Description>
+    <PackageTags>led;sign;alpha;betabrite;serial;rs232;protocol</PackageTags>
+    <PackageProjectUrl>https://github.com/nogginbox/NogginSign</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/nogginbox/NogginSign</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>BSD-3-Clause</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Not everything public has a doc comment -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\LICENSE.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.FxCopAnalyzers" Version="2.9.8">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="System.IO.Ports" Version="4.7.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="NogginSign.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,6 +1,6 @@
-using NogginSign;
-using NogginSign.Constants;
-using NogginSign.Exceptions;
+using NogginSign.Protocols;
+using NogginSign.Protocols.Constants;
+using NogginSign.Protocols.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.IO.Ports;

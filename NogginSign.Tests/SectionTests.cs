@@ -1,4 +1,5 @@
-using NogginSign.Constants;
+using NogginSign.Protocols;
+using NogginSign.Protocols.Constants;
 using System;
 using Xunit;
 

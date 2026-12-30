@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using NogginSign.Constants;
-using NogginSign.Exceptions;
+using NogginSign.Protocols;
+using NogginSign.Protocols.Constants;
+using NogginSign.Protocols.Exceptions;
 using Xunit;
 
 namespace NogginSign.Tests

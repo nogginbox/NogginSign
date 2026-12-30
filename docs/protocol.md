@@ -23,8 +23,8 @@ online. They cover what NogginSign uses, not the whole protocol. See [Sources](#
 The examples use a `sign` that is already connected:
 
 ```csharp
-using NogginSign;
-using NogginSign.Constants;
+using NogginSign.Protocols;
+using NogginSign.Protocols.Constants;
 
 using var sign = new Sign("COM6");
 sign.Connect();
