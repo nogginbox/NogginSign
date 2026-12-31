@@ -21,7 +21,7 @@ public class MemoryPool
 	public int Total { get; }
 
 	/// <summary>
-	/// The bytes that aren't allocated. This can be 0 when the texts are empty, because the sign gives unused memory to the first text.
+	/// The bytes that aren't allocated. The sign can't report more than 65,535 of these either.
 	/// </summary>
 	public int Free { get; }
 

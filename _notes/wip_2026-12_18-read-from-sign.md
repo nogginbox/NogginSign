@@ -133,10 +133,10 @@ To answer on a real sign, with only that sign connected:
 - 2026-12-31 — Added `ReadSignInfo`, `ReadMemoryPool`, `ReadSerialErrors`, `ReadDimensions`, `ReadFirmwareVersions` and `ReadSignIdentity`. Only the last has no real reply to test with.
 - 2026-12-31 — Added `info`, `read-text` and `read-string` to the CLI, and tried them on the TeleCaster.
 - 2026-12-31 — Updated `docs/protocol.md` and both READMEs.
+- 2026-12-31 — Read a string with a value from the TeleCaster, using `string-setup` and `string-update`. This replaced its 11 empty texts (`A` to `K`, 4F43 bytes, times FFFE, unlocked) with text `A` and string `1`. The sign now reports the text and run sequence as locked, although we send `U`. The raw replies are `E$AAL0040FFFF1BL00200000` and `E.TLA`, so it isn't our parser.
 
 ---
 
 ## TODO / Up Next
 
-- [ ] Read a string that has a value. It needs `AllocateMemory`, which replaces the sign's memory setup.
 - [ ] Before the next NuGet release, update the version, description and release notes. Mention the underscore change.

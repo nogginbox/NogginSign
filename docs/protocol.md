@@ -531,13 +531,16 @@ We used an Aspect TeleCaster, a two-line sign with firmware XDF 4.31, at 38400 b
 
 [Reading from the sign](#read-from-the-sign):
 
-- Every request works except the three below. We haven't read a string that has a value yet.
+- Every request works except the three below.
 - `FU1` and `Fv` reply with `*** NOT SUPPORTED ***`.
 - `F-` gets no reply, so `ReadSignIdentity` only follows the manual.
 - The sign answers to type codes `b`, which is a 4160C in the manual, and `2`, for two-line signs. It also answers to
   `A`, which isn't in the manual, and to the codes for all signs: `Z`, `?` and `!`.
 - It answers at every address, so it seems to ignore them.
 - A priority message with sections, colours and underscores reads back the same as it was sent.
+- A string reads back correctly, before and after its value is changed.
+- After `AllocateMemory` and `SetRunSequence`, the sign reports the text and the run sequence as locked (`L`), although
+  NogginSign sends them as unlocked (`U`). We don't know why.
 
 The rest comes from the manual and the Python library. The packets shown are what NogginSign sends, but that
 doesn't mean every sign supports them. Please add to this list when you try something.
