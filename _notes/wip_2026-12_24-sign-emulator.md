@@ -1,0 +1,106 @@
+# WIP: Sign emulator that runs in the browser
+
+Branch: `feature/24-sign-emulator`
+Issue: [#24 Add a sign emulator that runs in the browser](https://github.com/nogginbox/NogginSign/issues/24)
+Protocol notes: [docs/protocol.md](../docs/protocol.md)
+
+## Introduction
+
+A sign emulator, so that you can develop and test with NogginSign without a real sign. It should be as easy to use as a
+phone simulator: start it, connect to it and see your message, with no drivers or other software to install.
+
+A new `EmulatorSign` class (an `ISign`) sends the same bytes as `Sign`, but through a named pipe. The emulator is a Blazor
+Server app on the same computer. It handles the messages and shows the sign's LEDs in the browser. It will be installed as a
+.NET tool.
+
+## Context & Shared Knowledge
+
+Decisions and findings that anyone picking this up needs to know:
+
+- **DECIDED (2026-12-31): no virtual COM port.** Windows needs a driver to add a COM port, and users shouldn't have to
+  install one. This means that only apps that use NogginSign can connect to the emulator.
+- **DECIDED (2026-12-31): connect with a named pipe**, not TCP, so there are no port numbers to choose. .NET supports named
+  pipes on Windows, macOS and Linux.
+  - On macOS and Linux they are Unix domain sockets in the temp folder. Both apps must see the same temp folder, and the
+    path has a limit of about 100 characters, so keep the pipe name short.
+  - Use byte mode. Message mode only works on Windows.
+- **DECIDED (2026-12-31): Blazor Server, run locally.** Blazor WebAssembly can't open named pipes. WinUI only runs on
+  Windows, and MAUI doesn't officially support Linux.
+- **DECIDED (2026-12-31): the UI goes in its own Razor component library**, so that a desktop app could use it later.
+- **DECIDED (2026-12-31): the emulator doesn't use the protocol code in `NogginSign.Protocols`.** If they shared it, a
+  mistake could be in both and the emulator wouldn't show it.
+- **DECIDED (2026-12-31): copy the TeleCaster** described in `docs/protocol.md`, including what it rejects. Special effects
+  and graphics use a simple stand-in instead of the real animations.
+- **DECIDED (2026-12-31): the sign's size is configurable**, with `--width` and `--height` options. The default is 192 x 16.
+  The TeleCaster's width hasn't been measured, but the photo in the README suggests around 180 to 192.
+- **DECIDED (2026-12-31): three projects.** `NogginSign.Emulator` is the .NET tool, `NogginSign.Emulator.Core` is the sign's
+  behaviour and `NogginSign.Emulator.UI` is the Razor components.
+- **DECIDED (2026-12-31): `EmulatorSign` goes in `NogginSign.Protocols`, next to `FakeSign`**, and is part of its NuGet
+  package. It is only a small connection class. Everything else stays in the .NET tool, so that it doesn't bloat people's
+  projects.
+- **DECIDED (2026-12-31): one app can connect at a time**, like a real COM port. A second one gets a clear error.
+- `Sign` is sealed and creates its own `SerialPort`. Its pauses (after a picture's size, and after clearing or allocating
+  memory) and reply handling need to move somewhere that `EmulatorSign` can share.
+- `Sign` relies on `SerialPort.ReadTimeout`. Pipe streams don't support read timeouts, so the shared code needs another way
+  to stop waiting for a reply.
+- The TeleCaster doesn't reply to `F-`, so the CLI's `info` command waits a few seconds and then shows "Not reported by this
+  sign". The emulator should do the same.
+
+### The emulator core
+
+`NogginSign.Emulator.Core` handles packets, the sign's memory, its clock and replies. `EmulatedSign.Receive` takes the bytes
+that arrive, and returns each packet with its error and reply.
+
+- `EmulatedSignTests` sends it the library's own commands and reads its replies with the library.
+- `Font.cs` is a 5 x 7 pixel font, ready for the drawing code. Every character has been checked by eye.
+- `EmulatedSign.Version` changes when the display should start again. Changing a string doesn't change it, because a sign
+  updates those without a restart.
+- It doesn't check the checksum if a packet has one, support the 2-byte format, or check the pause that a real sign needs
+  before a picture's rows.
+
+Some of its behaviour is a guess, because the notes don't cover it:
+
+- The size of text `A` before any memory is allocated
+- Which messages survive clearing or allocating memory. Here, clearing removes the priority message and allocating
+  keeps it.
+- A priority message longer than 125 bytes is rejected and left empty, like a text that is too long
+- After allocating memory, all the texts are shown in order until a run sequence is sent
+
+## Plan
+
+This is a suggested order. The full task list is in the issue.
+
+1. **Done:** get the draft emulator code compiling, and test it with the library's own commands and read requests.
+2. Move the sending, pauses and reply handling out of `Sign`, without changing how it behaves.
+3. Add `EmulatorSign` and the emulator's named pipe server, and test them together.
+4. Draw the sign: layout, fonts, colours, pictures and two lines, then the animated modes.
+5. Build the Blazor UI, with the sign and a log of packets.
+6. Package it as a .NET tool that uses a free port, opens the browser and only accepts connections from the same computer.
+7. Add it to the WinUI app and the CLI, and write the README section.
+
+### Open questions
+
+None at the moment.
+
+### Possible future work (out of scope for this branch)
+
+- A desktop app that uses the same Razor components
+- A TCP connection, so that apps in other languages can use the emulator
+- The real animations for special effects and graphics
+
+---
+
+## Work Log
+
+*Add entries here as tasks are completed. Format: `[date] - What was done and why`*
+
+- 2026-12-31 — Branch created, WIP file started. The design was agreed and written up in issue #24. The draft code in
+  `NogginSign.Emulator/` was uncommitted.
+- 2026-12-31 — Moved the draft code to `NogginSign.Emulator.Core`, added it to the solution and wrote tests for it. Fixed a
+  packet that ended in an underscore never finishing. Removed `SignPort.cs`, because a named pipe replaces the serial port.
+
+---
+
+## TODO / Up Next
+
+- [ ] Move the sending, pauses and reply handling out of `Sign`, so that `EmulatorSign` can share them

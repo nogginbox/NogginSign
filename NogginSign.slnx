@@ -24,6 +24,7 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="NogginSign.Cli/NogginSign.Cli.csproj" />
+  <Project Path="NogginSign.Emulator.Core/NogginSign.Emulator.Core.csproj" />
   <Project Path="NogginSign.ExampleWinUI/NogginSign.ExampleWinUI.csproj" />
   <Project Path="NogginSign.Tests/NogginSign.Tests.csproj" />
   <Project Path="NogginSign.Protocols/NogginSign.Protocols.csproj" />
