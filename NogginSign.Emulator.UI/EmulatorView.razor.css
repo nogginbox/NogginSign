@@ -1,0 +1,78 @@
+.emulator {
+	max-width: 80rem;
+	margin: 0 auto;
+	padding: 2rem 1.5rem;
+}
+
+.status {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin: 1rem 0 2rem;
+}
+
+.dot {
+	width: 0.7rem;
+	height: 0.7rem;
+	border: 2px solid var(--muted);
+	border-radius: 50%;
+}
+
+.dot.connected {
+	border-color: var(--connected);
+	background: var(--connected);
+}
+
+h2 {
+	margin: 0 0 0.75rem;
+	font-size: 1.1rem;
+}
+
+code {
+	font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+	font-size: 0.9rem;
+}
+
+pre {
+	overflow-x: auto;
+	padding: 1rem;
+	border-radius: 0.5rem;
+	background: var(--panel);
+}
+
+.log {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.log li {
+	display: flex;
+	gap: 1rem;
+	padding: 0.5rem 0;
+	border-top: 1px solid var(--line);
+}
+
+.log div {
+	min-width: 0;
+}
+
+.log code {
+	/* The spaces in a message matter, and a picture is one long word */
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.log time,
+.log p {
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+
+.log p {
+	margin: 0.2rem 0 0;
+}
+
+.log .rejected p {
+	color: var(--error);
+}

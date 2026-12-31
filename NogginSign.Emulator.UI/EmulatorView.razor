@@ -1,0 +1,69 @@
+@* The whole emulator: the sign, whether an app is connected, and what it has sent *@
+@inject EmulatorServer Server
+@implements IDisposable
+
+<main class="emulator">
+	<SignScreen />
+
+	<p class="status" role="status">
+		<span class="dot @(Server.IsAppConnected ? "connected" : null)"></span>
+		@(Server.IsAppConnected ? "An app is connected" : "Ready for an app to connect")
+	</p>
+
+	<section>
+		<h2>Received</h2>
+		@if (_log.Count == 0)
+		{
+			<p>Nothing yet. To send a message to this sign, use <code>EmulatorSign</code> in your app:</p>
+			<pre><code>using var sign = new EmulatorSign();
+sign.Connect();
+sign.Send(new SignText("Hello", priority: true));</code></pre>
+		}
+		else
+		{
+			<ol class="log" aria-label="Packets, newest first">
+				@foreach (var entry in _log)
+				{
+					<li @key="entry" class="@(entry.Packet.Error != null ? "rejected" : null)">
+						<time>@entry.Time.ToString("HH:mm:ss")</time>
+						<div>
+							<code>@entry.Packet.Contents</code>
+							@if (entry.Packet.Error != null)
+							{
+								<p>Not accepted: @entry.Packet.Error</p>
+							}
+							else if (entry.Packet.Reply != null)
+							{
+								<p>Replied</p>
+							}
+						</div>
+					</li>
+				}
+			</ol>
+		}
+	</section>
+</main>
+
+@code {
+	private IReadOnlyList<LogEntry> _log = [];
+
+	protected override void OnInitialized()
+	{
+		_log = Server.GetLog();
+		Server.Changed += OnChanged;
+	}
+
+	private void OnChanged()
+	{
+		_ = InvokeAsync(() =>
+		{
+			_log = Server.GetLog();
+			StateHasChanged();
+		});
+	}
+
+	public void Dispose()
+	{
+		Server.Changed -= OnChanged;
+	}
+}

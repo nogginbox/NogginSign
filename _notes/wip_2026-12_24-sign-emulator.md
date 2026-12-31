@@ -64,7 +64,14 @@ that arrive, and returns each packet with its error and reply.
 - It doesn't check the checksum if a packet has one, support the 2-byte format, or check the pause that a real sign needs
   before a picture's rows.
 
-Some of its behaviour is a guess, because the notes don't cover it:
+### The web app
+
+- `NogginSign.Emulator.UI` has the page's components. `SignScreen` draws 30 frames a second on a canvas, and only sends a
+  frame if it has changed. `NogginSign.Emulator` is the app that hosts them.
+- It only listens on this computer, on any free port, and rejects requests for other host names. Only one emulator can run
+  at a time, because the pipe has one name.
+
+Some of the sign's behaviour is a guess, because the notes don't cover it:
 
 - The size of text `A` before any memory is allocated
 - Which messages survive clearing or allocating memory. Here, clearing removes the priority message and allocating
@@ -82,7 +89,7 @@ This is a suggested order. The full task list is in the issue.
 2. **Done, but not yet tried on a real sign:** move the sending, pauses and reply handling out of `Sign`, without changing how it behaves.
 3. **Done:** add `EmulatorSign` and the emulator's named pipe server, and test them together.
 4. **Done:** draw the sign: layout, fonts, colours, pictures and two lines, then the animated modes.
-5. Build the Blazor UI, with the sign and a log of packets.
+5. **Done:** build the Blazor UI, with the sign and a log of packets.
 6. Package it as a .NET tool that uses a free port, opens the browser and only accepts connections from the same computer.
 7. Add it to the WinUI app and the CLI, and write the README section.
 
@@ -110,6 +117,7 @@ None at the moment.
   `SerialLink`.
 - 2026-12-31 — Added `EmulatorSign` and `EmulatorServer`, with tests that connect them through a real pipe.
 - 2026-12-31 — Added the drawing code, with fonts, colours, pictures, two lines and all the modes.
+- 2026-12-31 — Added the web app and its page. Checked in Edge, with messages from the CLI.
 
 ---
 
@@ -117,5 +125,5 @@ None at the moment.
 
 - [ ] Check that sending and reading still work on a real sign, because the code in `Sign` was moved. The sign wasn't
   available when this was done.
-- [ ] Build the Blazor UI
+- [ ] Package it as a .NET tool
 - [ ] Try the named pipe on macOS and Linux. It has only been tested on Windows.
