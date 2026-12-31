@@ -55,7 +55,10 @@ Decisions and findings that anyone picking this up needs to know:
 that arrive, and returns each packet with its error and reply.
 
 - `EmulatedSignTests` sends it the library's own commands and reads its replies with the library.
-- `Font.cs` is a 5 x 7 pixel font, ready for the drawing code. Every character has been checked by eye.
+- `SignDisplay.Draw` gives the colour of every LED at a time. `TextLayout` turns the stored text into characters, and
+  `Transition` has the modes. The page is laid out again for each frame, so strings and the clock change straight away.
+- `Font.cs` is a 5 x 7 pixel font. Every character has been checked by eye. The 5 high and fancy fonts look the same as the
+  normal one, and the 10 high and full height fonts are stretched from it.
 - `EmulatedSign.Version` changes when the display should start again. Changing a string doesn't change it, because a sign
   updates those without a restart.
 - It doesn't check the checksum if a packet has one, support the 2-byte format, or check the pause that a real sign needs
@@ -68,6 +71,8 @@ Some of its behaviour is a guess, because the notes don't cover it:
   keeps it.
 - A priority message longer than 125 bytes is rejected and left empty, like a text that is too long
 - After allocating memory, all the texts are shown in order until a run sequence is sent
+- How long pages are held for, and how fast text moves, at each speed
+- Automatic mode rolls text up if it fits, and rotates it if it doesn't
 
 ## Plan
 
@@ -76,7 +81,7 @@ This is a suggested order. The full task list is in the issue.
 1. **Done:** get the draft emulator code compiling, and test it with the library's own commands and read requests.
 2. **Done, but not yet tried on a real sign:** move the sending, pauses and reply handling out of `Sign`, without changing how it behaves.
 3. **Done:** add `EmulatorSign` and the emulator's named pipe server, and test them together.
-4. Draw the sign: layout, fonts, colours, pictures and two lines, then the animated modes.
+4. **Done:** draw the sign: layout, fonts, colours, pictures and two lines, then the animated modes.
 5. Build the Blazor UI, with the sign and a log of packets.
 6. Package it as a .NET tool that uses a free port, opens the browser and only accepts connections from the same computer.
 7. Add it to the WinUI app and the CLI, and write the README section.
@@ -104,6 +109,7 @@ None at the moment.
 - 2026-12-31 — Moved the pauses and reply handling out of `Sign` into `SignConversation`, and the serial port into
   `SerialLink`.
 - 2026-12-31 — Added `EmulatorSign` and `EmulatorServer`, with tests that connect them through a real pipe.
+- 2026-12-31 — Added the drawing code, with fonts, colours, pictures, two lines and all the modes.
 
 ---
 
@@ -111,5 +117,5 @@ None at the moment.
 
 - [ ] Check that sending and reading still work on a real sign, because the code in `Sign` was moved. The sign wasn't
   available when this was done.
-- [ ] Draw the sign
+- [ ] Build the Blazor UI
 - [ ] Try the named pipe on macOS and Linux. It has only been tested on Windows.
