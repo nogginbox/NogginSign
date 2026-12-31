@@ -13,6 +13,7 @@ online. They cover what NogginSign uses, not the whole protocol. See [Sources](#
 - [Colours, fonts and speed](#colours-fonts-and-speed)
 - [Store several messages](#store-several-messages)
 - [Values that change](#values-that-change)
+- [Pictures](#pictures)
 - [Clock](#clock)
 - [Beep, reset and clear](#beep-reset-and-clear)
 - [Read from the sign](#read-from-the-sign)
@@ -57,7 +58,8 @@ NogginSign always uses type `Z` and address `00`, so every sign on the cable get
 | `G` | Write a string | `SignString` |
 | `E` | Special functions, such as the clock and memory | `AllocateMemory`, `SetTime`, `Beep` and others |
 | `B`, `H`, `F` | Read a text, a string or a special function | `ReadText`, `ReadString`, `ReadTime` and [others](#read-from-the-sign) |
-| `I`, `K`, `M` | Write a picture (small, RGB or large) | Not supported |
+| `I` | Write a small picture | `SignPicture` |
+| `K`, `M` | Write an RGB or large picture | Not supported |
 
 ### Control codes
 
@@ -264,7 +266,8 @@ _01Z00_02A0_1B0b_1C1Red _1C2green _1D01wide_1D00 _08l_04
 | `_0C` | `PacketConstants.NP` | New page |
 | `_0D` | `PacketConstants.CR` | New line |
 
-Not every sign has every colour, font and style.
+Not every sign has every colour, font and style. The manual says the symbols in `Characters` only work on BetaBrite 1036,
+AlphaPremiere 9000 and AlphaEclipse signs. On other signs, use a small [picture](#pictures) instead.
 
 `SignMarkup` turns tags into colour codes. The sign has no code for going back to the previous colour, so it sends
 that colour again when a tag is closed:
@@ -305,7 +308,7 @@ sign.Send(new SignText(null, priority: true));
 ```
 
 ```text
-_01Z00_02E$AAU0040FFFFBAU0040FFFF_04
+_01Z00_02E$AAU0044FFFFBAU0044FFFF_04
 _01Z00_02AA_1B0bFirst_04
 _01Z00_02AB_1B0gSecond_04
 _01Z00_02E.TUAB_04
@@ -322,9 +325,9 @@ Each file in the memory table is 11 characters:
 | Part | First file | Meaning |
 |---|---|---|
 | Label | `A` | One character. Don't use `0`, which is the priority message. |
-| Type | `A` | `A` for a text, `B` for a string |
+| Type | `A` | `A` for a text, `B` for a string, `D` for a [picture](#pictures) |
 | Keyboard | `U` | `U` if the sign's remote control can change it, `L` if it can't. Strings must be `L`. |
-| Size | `0040` | Bytes to reserve, in hex. This is 64. |
+| Size | `0044` | Bytes to reserve, in hex. This is 68: 64 for the text, and 4 for its position and mode. |
 | Times | `FFFF` | When to show a text. `FF` is always. Strings use `0000`. |
 
 In the run sequence, `T` follows each text's times, and `U` lets the remote control change the order.
@@ -349,7 +352,7 @@ sign.Send(new SignString("21", size: 10));
 ```
 
 ```text
-_01Z00_02E$AAU0040FFFF1BL000A0000_04
+_01Z00_02E$AAU0044FFFF1BL000A0000_04
 _01Z00_02G120_04
 _01Z00_02AA_1B0bTemperature: _1E1_101_04
 _01Z00_02E.TUA_04
@@ -363,6 +366,121 @@ _01Z00_02G121_04
 - Fixed width characters, and values that are always the same length, stop the rest of the text from moving
   when the value changes.
 - Strings can have colours, but the two rainbow colours don't work in them.
+
+## Pictures
+
+A small picture can be up to 31 pixels high and 255 wide. Like a string, it is stored on the sign and shown by a
+text:
+
+```csharp
+var picture = new SignPicture(["00200", "02020", "22222"], label: "B");
+var text = new SignText(picture.InsertCode, mode: Mode.NormalHold);
+
+sign.Send(new AllocateMemory(text, picture));
+sign.Send(picture);
+sign.Send(text);
+sign.Send(new SetRunSequence(new[] { text }));
+sign.Send(new SignText(null, priority: true));
+```
+
+```text
+_01Z00_02E$AAU0044FFFFBDU03054000_04
+_01Z00_02IB030500200_0D02020_0D22222_0D_04
+_01Z00_02AA_1B0b_14B_04
+_01Z00_02E.TUA_04
+_01Z00_02A0_04
+```
+
+This shows only a green triangle, because the text has nothing else in it. Each row has one character for each pixel:
+
+| Code | Colour | | Code | Colour |
+|---|---|---|---|---|
+| `0` | Off | | `5` | Dim green |
+| `1` | Red | | `6` | Brown |
+| `2` | Green | | `7` | Orange |
+| `3` | Amber | | `8` | Yellow |
+| `4` | Dim red | | | |
+
+The `["00200", ...]` syntax needs C# 12. Use `new[] { "00200", ... }` in older versions.
+
+To show a picture among words, put its insert code where you want it in the text:
+
+```csharp
+var heart = new SignPicture([
+    "0110110",
+    "1111111",
+    "1111111",
+    "1111111",
+    "0111110",
+    "0011100",
+    "0001000"
+], label: "B");
+var text = new SignText($"I {heart.InsertCode} LEDs", mode: Mode.NormalHold);
+
+sign.Send(new AllocateMemory(text, heart));
+sign.Send(heart);
+sign.Send(text);
+sign.Send(new SetRunSequence(new[] { text }));
+```
+
+```text
+_01Z00_02E$AAU0044FFFFBDU07074000_04
+_01Z00_02IB07070110110_0D1111111_0D1111111_0D1111111_0D0111110_0D0011100_0D0001000_0D_04
+_01Z00_02AA_1B0bI _14B LEDs_04
+_01Z00_02E.TUA_04
+```
+
+This shows a red heart between "I" and "LEDs".
+
+`Emoji` has some drawings to start with, so you could also make that heart like this:
+
+```csharp
+var heart = new SignPicture(Emoji.HEART, label: "B");
+```
+
+Use `WithColor` to change the main colour of an emoji, or of any other picture:
+
+```csharp
+var heart = new SignPicture(Emoji.HEART, label: "B").WithColor(PixelColor.Green);
+```
+
+It changes the main colour, which is the one with the most pixels, and keeps the accents. For example, a green `CAR` still
+has amber wheels. To make the whole picture one colour, use `WithColor(PixelColor.Green, keepAccents: false)`.
+
+The colour is part of the stored picture, so to show the same emoji in two colours, make two pictures with different
+labels.
+
+The emojis are all 7 pixels high, to match normal text, and only use red, green and amber:
+
+![The 44 emojis as they are drawn on the sign, with their names](images/emojis.svg)
+
+These are the names to use, with the standard emoji that each one is based on:
+
+| Group | | | | |
+|---|---|---|---|---|
+| Faces | 🙂 `SMILE` | 😃 `LAUGH` | 😉 `WINK` | 😎 `COOL` |
+|  | 😍 `HEART_EYES` | 😐 `NEUTRAL` | 😮 `SURPRISED` | 🙁 `SAD` |
+|  | 😠 `ANGRY` | 💀 `SKULL` | 👻 `GHOST` | 👽 `ALIEN` |
+| Weather | ☀️ `SUN` | 🌙 `MOON` | ☁️ `CLOUD` | 🌧️ `RAIN` |
+|  | ⚡ `LIGHTNING` | ❄️ `SNOWFLAKE` | ☂️ `UMBRELLA` | 🌈 `RAINBOW` |
+| Nature | 🔥 `FIRE` | 🌲 `TREE` | 🌸 `FLOWER` | 🐱 `CAT` |
+|  | 🐟 `FISH` |  |  |  |
+| Objects | 🏠 `HOUSE` | 🚗 `CAR` | 🚀 `ROCKET` | ☕ `COFFEE` |
+|  | 🎂 `CAKE` | 🎁 `GIFT` | 🔔 `BELL` | 🏆 `TROPHY` |
+|  | 🎵 `MUSICAL_NOTE` |  |  |  |
+| Symbols | ❤️ `HEART` | ⭐ `STAR` | 👍 `THUMBS_UP` | ✔️ `CHECK_MARK` |
+|  | ❌ `CROSS_MARK` | ⚠️ `WARNING` | ⬆️ `ARROW_UP` | ⬇️ `ARROW_DOWN` |
+|  | ⬅️ `ARROW_LEFT` | ➡️ `ARROW_RIGHT` |  |  |
+
+- **Memory table:** the size is the height, then the width, as two hex digits each. After it is the number of colours:
+  `1000` for one, `2000` for three or `4000` for eight. Set this with the `colors` parameter.
+- **Picture packet:** after `I` and the label are the same height and width, then the rows. Each row ends with `_0D`.
+- **Showing it:** `_14B` is where the picture goes: code `_14`, then the picture's label.
+- **Tall pictures:** the sign we tried shows a picture at the height of the text's font. If it is taller than normal
+  text, put `Charsets.FULL_HEIGHT_STD` before the insert code.
+- **Pause:** the sign needs at least 100 ms between the width and the first row. `Sign` does this for you.
+
+The sign goes blank while it receives a picture, so this isn't suitable for smooth animation.
 
 ## Clock
 
@@ -482,6 +600,8 @@ foreach (var file in sign.Read(new ReadMemoryConfiguration()))
 }
 ```
 
+- The size of a text includes its position and mode, so it is 4 more than the `size` of the `SignText` that NogginSign
+  allocated.
 - If a text has several sections, `Position` and `Mode` are for the first one. The codes for the others are in `Text`.
 - A label that doesn't exist gives the same reply as an empty text or string. The memory configuration shows which
   labels exist.
@@ -517,7 +637,7 @@ _01Z00_02E!00_04
 
 Use `_` and two hex digits for control codes. To turn the speaker off, send `FF` instead of `00`.
 
-The manual also covers pictures, showing texts at set times, dimming, counters and sending checksums.
+The manual also covers larger pictures, showing texts at set times, dimming, counters and sending checksums.
 
 ## Things to watch out for
 
@@ -557,8 +677,23 @@ Colours, using `SignMarkup`:
 - It answers at every address, so it seems to ignore them.
 - A priority message with sections, colours and underscores reads back the same as it was sent.
 - A string reads back correctly, before and after its value is changed.
+- The position and mode count towards the size of a text. If a text is too long for its space, the sign reports an illegal
+  command and leaves the text empty.
 - After `AllocateMemory` and `SetRunSequence`, the sign reports the text and the run sequence as locked (`L`), although
   NogginSign sends them as unlocked (`U`). We don't know why.
+
+Symbols:
+
+- None of the 22 symbols in `Characters` show, although the sign stores their codes and reports no error.
+
+[Pictures](#pictures):
+
+- Pictures up to the largest size, 31 x 255, were stored and read back the same, apart from the colours below.
+- It only stores three colours. It changes dim red to red, dim green to green, and brown, orange and yellow to amber.
+- A picture 16 pixels high shows only 8 pixels high with the default font, and full height after
+  `Charsets.FULL_HEIGHT_STD`. `Charsets.DOUBLE_HIGH_ON` makes no difference.
+- A priority message can show a stored picture.
+- A picture and text can be side by side, including a picture between words.
 
 The rest comes from the manual and the Python library. The packets shown are what NogginSign sends, but that
 doesn't mean every sign supports them. Please add to this list when you try something.
