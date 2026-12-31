@@ -15,6 +15,9 @@ sign.Connect();
 sign.Send(new SignText($"{Colors.RED}Hello", priority: true));
 ```
 
+To try it without a sign, start the [emulator](https://github.com/nogginbox/NogginSign#try-it-without-a-sign) and use
+`new EmulatorSign()` instead. It shows a sign in your browser.
+
 To see what would be sent without a sign, use `new FakeSign()`. Its `Send` returns the packet and doesn't send
 anything.
 

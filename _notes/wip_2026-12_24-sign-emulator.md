@@ -91,7 +91,7 @@ This is a suggested order. The full task list is in the issue.
 4. **Done:** draw the sign: layout, fonts, colours, pictures and two lines, then the animated modes.
 5. **Done:** build the Blazor UI, with the sign and a log of packets.
 6. **Done:** package it as a .NET tool that uses a free port, opens the browser and only accepts connections from the same computer.
-7. Add it to the WinUI app and the CLI, and write the README section.
+7. **Done:** add it to the WinUI app and the CLI, and write the README section.
 
 ### Open questions
 
@@ -120,6 +120,8 @@ None at the moment.
 - 2026-12-31 — Added the web app and its page. Checked in Edge, with messages from the CLI.
 - 2026-12-31 — Packaged the app as a .NET tool. Installed it from a local package, ran it from another folder, and checked
   that Ctrl+C stops it. It isn't on NuGet yet.
+- 2026-12-31 — Added the emulator to the WinUI app's port list and the CLI (`--port emulator`), and wrote the docs. Checked
+  both apps with the emulator.
 
 ---
 
@@ -127,6 +129,5 @@ None at the moment.
 
 - [ ] Check that sending and reading still work on a real sign, because the code in `Sign` was moved. The sign wasn't
   available when this was done.
-- [ ] Add it to the WinUI app and the README
 - [ ] Publish `NogginSign.Emulator` to NuGet, with a new version of `NogginSign.Protocols` that has `EmulatorSign`
 - [ ] Try the named pipe on macOS and Linux. It has only been tested on Windows.

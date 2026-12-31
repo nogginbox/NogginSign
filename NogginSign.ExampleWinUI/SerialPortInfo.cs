@@ -19,6 +19,11 @@ public class SerialPortInfo
 		IsBluetooth = isBluetooth;
 	}
 
+	/// <summary>
+	/// The NogginSign emulator. This isn't a serial port, but can be chosen in the same way.
+	/// </summary>
+	public static SerialPortInfo Emulator { get; } = new SerialPortInfo("the emulator", "NogginSign emulator", false);
+
 	public string PortName { get; }
 
 	public string Description { get; }

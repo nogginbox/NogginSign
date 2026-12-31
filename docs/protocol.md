@@ -33,6 +33,8 @@ using var sign = new Sign("COM6");
 sign.Connect();
 ```
 
+To try them without a sign, use `new EmulatorSign()` with the [emulator](../README.md#try-it-without-a-sign).
+
 Under each example is what it sends. To see this without a sign, use `new FakeSign()`. Its `Send` returns
 the packet and doesn't send anything.
 
