@@ -109,7 +109,8 @@ sign.Send(new SignText(text, priority: true));
 
 The value is six hex digits, such as `FF8800`, or one of these names: `red`, `green`, `amber`, `dimred`,
 `dimgreen`, `brown`, `orange`, `yellow`, `rainbow1`, `rainbow2`, `mix` or `auto`. Not every sign has every
-colour, and the manual lists hex colours as Alpha 3.0 only, so they may do nothing on other signs.
+colour. The manual lists hex colours as Alpha 3.0 only, and other signs may show the digits as text. An Aspect
+TeleCaster does, so use a name if you aren't sure.
 
 - Tags can be nested. Closing one goes back to the colour around it, or to the default colour if there isn't one.
 - The end of a line closes any tags that are still open.
