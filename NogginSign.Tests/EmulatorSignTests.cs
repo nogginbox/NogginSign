@@ -102,22 +102,21 @@ public sealed class EmulatorSignTests : IAsyncLifetime
 	}
 
 	[Fact]
-	public async Task Sending_fails_after_the_emulator_closes()
+	public async Task Knows_when_the_emulator_closes()
 	{
 		using var sign = Connect();
+		sign.Send(new SoftReset());
+		Assert.True(sign.Connected);
+
 		_stop.Cancel();
 		await _running;
-
-		Assert.Throws<NogginSignConnectionException>(() =>
+		for (var i = 0; i < 100 && sign.Connected; i++)
 		{
-			// The first one could be sent before the pipe has finished closing
-			for (var i = 0; i < 10; i++)
-			{
-				sign.Send(new SoftReset());
-				Thread.Sleep(50);
-			}
-		});
+			await Task.Delay(20);
+		}
+
 		Assert.False(sign.Connected);
+		Assert.Throws<NogginSignConnectionException>(() => sign.Send(new SoftReset()));
 	}
 
 	[Fact]

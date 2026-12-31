@@ -36,7 +36,7 @@ public sealed class EmulatorSign : ISign, IDisposable
 	}
 
 	/// <summary>
-	/// Are we connected to the emulator. If the emulator closes, this can stay true until something is sent.
+	/// Are we connected to the emulator
 	/// </summary>
 	public bool Connected => _conversation != null && _conversation.IsOpen;
 

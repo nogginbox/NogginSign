@@ -42,7 +42,27 @@ internal sealed class PipeLink : ISignLink
 
 	public string Name => "the sign emulator";
 
-	public bool IsOpen => _pipe.IsConnected;
+	/// <summary>
+	/// The pipe only notices that the emulator has closed when it is used, so this keeps a read waiting to find out
+	/// </summary>
+	public bool IsOpen
+	{
+		get
+		{
+			if (!_pipe.IsConnected)
+			{
+				return false;
+			}
+
+			if (_position < _count)
+			{
+				return true;
+			}
+
+			_reading ??= StartReading();
+			return !_reading.IsCompleted || (_reading.Status == TaskStatus.RanToCompletion && _reading.Result > 0);
+		}
+	}
 
 	public void Write(string packet)
 	{

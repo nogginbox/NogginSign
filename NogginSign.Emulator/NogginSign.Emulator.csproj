@@ -8,6 +8,30 @@
     <RollForward>Major</RollForward>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <!-- Web projects are not packable by default -->
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>nogginsign-emulator</ToolCommandName>
+    <PackageId>NogginSign.Emulator</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Nogginbox</Authors>
+    <Copyright>Copyright (c) 2026 Garsonix Ltd</Copyright>
+    <Title>NogginSign.Emulator - LED sign emulator</Title>
+    <Description>Shows an LED sign in your browser, for trying out apps that use NogginSign.Protocols without a real sign. It copies how an Alpha compatible sign shows and stores messages, and replies when an app reads from it. Unofficial: not affiliated with the sign manufacturer.</Description>
+    <PackageTags>alpha-sign-communications-protocol;alphasign;alpha-american;betabrite;led-sign;led;sign;emulator;simulator</PackageTags>
+    <PackageProjectUrl>https://github.com/nogginbox/NogginSign</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/nogginbox/NogginSign</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>BSD-3-Clause</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\LICENSE.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\NogginSign.Emulator.UI\NogginSign.Emulator.UI.csproj" />
   </ItemGroup>
