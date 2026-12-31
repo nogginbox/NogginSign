@@ -68,7 +68,9 @@ that arrive, and returns each packet with its error and reply.
 
 - `NogginSign.Emulator.UI` has the page's components. `SignScreen` draws 30 frames a second on a canvas, and only sends a
   frame if it has changed. `NogginSign.Emulator` is the app that hosts them.
-- It only listens on this computer, on any free port, and rejects requests for other host names. Only one emulator can run
+- **DECIDED (2026-12-31): the address is `http://nogginsign-emulator.localhost:5210`.** It uses any free port if 5210 is
+  taken. Safari may not support `.localhost` names, so the terminal also shows the `127.0.0.1` address.
+- It only listens on this computer, and rejects requests for other host names. Only one emulator can run
   at a time, because the pipe has one name.
 
 Some of the sign's behaviour is a guess, because the notes don't cover it:
@@ -122,6 +124,7 @@ None at the moment.
   that Ctrl+C stops it. It isn't on NuGet yet.
 - 2026-12-31 — Added the emulator to the WinUI app's port list and the CLI (`--port emulator`), and wrote the docs. Checked
   both apps with the emulator.
+- 2026-12-31 — Gave the page a `.localhost` address and a port that is usually the same.
 
 ---
 

@@ -82,6 +82,8 @@ sign.Connect();
 sign.Send(new SignText($"{Colors.RED}Hello", priority: true));
 ```
 
+The sign is at `http://nogginsign-emulator.localhost:5210`, unless that port is in use.
+
 The page also lists what the sign receives, and says why if it doesn't accept something. Use `--width` and `--height` to
 change the sign's size in pixels, such as `nogginsign-emulator --width 96 --height 8` for a small one-line sign. The
 [emulator's README](NogginSign.Emulator/README.md) has the other options, and what is different from a real sign.

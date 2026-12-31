@@ -1,9 +1,16 @@
 ﻿using System.Diagnostics;
 using System.Net;
+using System.Net.Sockets;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using NogginSign.Emulator;
 using NogginSign.Emulator.Components;
+
+// Browsers treat any name that ends in .localhost as this computer
+const string HostName = "nogginsign-emulator.localhost";
+
+// Usually the same, so that the page can be bookmarked or reloaded
+const int PreferredPort = 5210;
 
 var options = EmulatorOptions.Parse(args, out var error);
 if (options == null)
@@ -30,8 +37,9 @@ builder.WebHost.UseStaticWebAssets();
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
 
 // Only this computer can connect, and other websites can't pretend to be this one. Port 0 means any that is free.
-builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, 0));
-builder.Configuration["AllowedHosts"] = "127.0.0.1;localhost";
+var port = IsPortFree(PreferredPort) ? PreferredPort : 0;
+builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, port));
+builder.Configuration["AllowedHosts"] = $"{HostName};127.0.0.1;localhost";
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddSingleton(TimeProvider.System);
@@ -45,8 +53,10 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 await app.StartAsync();
-var address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
+var plainAddress = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
+var address = $"http://{HostName}:{new Uri(plainAddress).Port}";
 Console.WriteLine($"The sign is at {address}");
+Console.WriteLine($"If your browser can't open that, use {plainAddress}");
 Console.WriteLine("Press Ctrl+C to stop it.");
 if (options.OpenBrowser)
 {
@@ -63,6 +73,20 @@ if (!app.Lifetime.ApplicationStopping.IsCancellationRequested)
 await serving;
 await app.DisposeAsync();
 return 0;
+
+static bool IsPortFree(int port)
+{
+	using var listener = new TcpListener(IPAddress.Loopback, port) { ExclusiveAddressUse = true };
+	try
+	{
+		listener.Start();
+		return true;
+	}
+	catch (SocketException)
+	{
+		return false;
+	}
+}
 
 static void OpenBrowser(string address)
 {

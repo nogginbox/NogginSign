@@ -22,6 +22,9 @@ sign.Connect();
 sign.Send(new SignText("Hello", priority: true));
 ```
 
+The sign is at `http://nogginsign-emulator.localhost:5210`, or on another port if that one is in use. The terminal shows the
+address, and a plain one to use if your browser doesn't support `.localhost` names.
+
 The page also lists everything that the sign receives, and says why if it doesn't accept something.
 
 ## Options
