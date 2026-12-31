@@ -13,7 +13,7 @@ public sealed class Sign : ISign, IDisposable
 	private const int WriteTimeoutMilliseconds = 3000;
 
 	/// <summary>
-	/// How long to wait for a reply to start, and for each byte after that
+	/// How long to wait for each byte of a reply after it has started
 	/// </summary>
 	private const int ReadTimeoutMilliseconds = 3000;
 
@@ -45,7 +45,6 @@ public sealed class Sign : ISign, IDisposable
 		var portName = _portName ?? FindFirstPortName();
 		var port = new SerialPort(portName, 38400, Parity.None, 8, StopBits.One)
 		{
-			ReadTimeout = ReadTimeoutMilliseconds,
 			WriteTimeout = WriteTimeoutMilliseconds
 		};
 
@@ -103,7 +102,7 @@ public sealed class Sign : ISign, IDisposable
 
 		// The sign replies in the format of the request. In the 1-byte format, an underscore in a message can't be mistaken for a control code.
 		Write(Packet.ToOneByteFormat(request.ToString()));
-		return request.ParseReply(ReceiveReply());
+		return request.ParseReply(ReceiveReply(request.ReplyTimeout));
 	}
 
 	private void Write(string packet)
@@ -121,11 +120,13 @@ public sealed class Sign : ISign, IDisposable
 	/// <summary>
 	/// Reads bytes until the end of a packet. SerialPort's text methods are not used because they change bytes that are not ASCII.
 	/// </summary>
-	private byte[] ReceiveReply()
+	/// <param name="startTimeout">How long to wait for the first byte</param>
+	private byte[] ReceiveReply(TimeSpan startTimeout)
 	{
 		var reply = new List<byte>();
 		try
 		{
+			_port.ReadTimeout = (int)startTimeout.TotalMilliseconds;
 			int value;
 			do
 			{
@@ -135,6 +136,7 @@ public sealed class Sign : ISign, IDisposable
 					throw new IOException("The port was closed");
 				}
 				reply.Add((byte)value);
+				_port.ReadTimeout = ReadTimeoutMilliseconds;
 			}
 			while (value != Reply.EndOfTransmission);
 		}

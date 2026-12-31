@@ -1,3 +1,4 @@
+using NogginSign.Protocols.Alpha.Constants;
 using NogginSign.Protocols.Exceptions;
 using System;
 using System.Globalization;
@@ -16,6 +17,9 @@ internal static class Reply
 	private const byte EndOfText = 0x03;
 	private const int ChecksumLength = 4;
 
+	/// <summary>What a sign sends instead of data when it doesn't have a special function</summary>
+	private const string NotSupported = " *** NOT SUPPORTED *** ";
+
 	/// <summary>One character for each byte, so no values are lost</summary>
 	private static readonly Encoding Latin1 = Encoding.GetEncoding("ISO-8859-1");
 
@@ -25,6 +29,15 @@ internal static class Reply
 	/// <param name="reply">The bytes the sign sent back</param>
 	/// <param name="commandCode">What the data should start with. This is the code for writing, such as E&amp; for the day of the week.</param>
 	public static string GetData(byte[] reply, string commandCode)
+	{
+		return GetOptionalData(reply, commandCode)
+			?? throw new NogginSignReplyException("The sign does not support this request");
+	}
+
+	/// <summary>
+	/// Does the same as <see cref="GetData"/>, but returns null if the sign says it doesn't support the request
+	/// </summary>
+	public static string GetOptionalData(byte[] reply, string commandCode)
 	{
 		if (reply == null || reply.Length == 0)
 		{
@@ -53,6 +66,16 @@ internal static class Reply
 		}
 
 		var contents = Latin1.GetString(reply, start + 1, end - start - 1);
+
+		// A TeleCaster doesn't always repeat the rest of the command code, so there is one character before this
+		if (commandCode.StartsWith(CommandCodes.WRITE_SPECIAL, StringComparison.Ordinal)
+			&& contents.StartsWith(CommandCodes.WRITE_SPECIAL, StringComparison.Ordinal)
+			&& contents.Length <= commandCode.Length + NotSupported.Length
+			&& contents.EndsWith(NotSupported, StringComparison.Ordinal))
+		{
+			return null;
+		}
+
 		if (!contents.StartsWith(commandCode, StringComparison.Ordinal))
 		{
 			throw new NogginSignReplyException($"The sign's reply is for a different request. It should start with {commandCode}. {Describe(reply)}");

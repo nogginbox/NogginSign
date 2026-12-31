@@ -22,7 +22,8 @@ Decisions and findings that anyone picking this up needs to know.
   - `Sign.Send` writes ASCII, so characters above hex 7F are read correctly but not sent back correctly.
   - A text with a mode but no characters, such as a graphic on its own, loses the mode when sent back, because `SignText` leaves it out.
   - A position or mode we don't have a constant for throws a `NogginSignReplyException` with the raw bytes.
-- The read timeout is 3 seconds for every request. `F-` may need longer.
+- `ISignRequest.ReplyTimeout` is 3 seconds by default. `ReadSignIdentity` (`F-`) waits longer for higher addresses.
+- `ReadDimensions` and `ReadFirmwareVersions` return null if the sign says it doesn't support them. Any other request throws.
 
 From the issue:
 
@@ -39,7 +40,9 @@ Checked on the TeleCaster (2026-12-31, COM8, 38400 baud 8N1, type `Z`, address `
 
 - A 3-byte request gets a 3-byte reply with no `NUL`s. A 1-byte request gets a 1-byte reply with 20 `NUL`s. The checksum is over the 1-byte form in both.
 - Replies start within about 10 ms.
-- `F-` got no reply in either format, even after 20 seconds in the 3-byte format and 12 in the 1-byte format, or with type `?`. So we don't know the sign type.
+- `F-` got no reply in either format, even after 20 seconds in the 3-byte format and 12 in the 1-byte format, or with type `?`. So `ReadSignIdentity` follows the manual, but hasn't worked on a sign.
+- The sign answers requests sent to type codes `!`, `2`, `?`, `A`, `Z` and `b`, and no others. `b` is a 4160C and `2` is two-line signs. `A` isn't in the manual.
+- It answers at every address from `01` to `FF`, so it ignores the address.
 - New values take a while to show up in reads: up to about 1.4 seconds for the time, and 0.5 seconds for the date and day of the week. Reading sooner gives the old value.
 - `FU1` and `Fv` reply with ` *** NOT SUPPORTED *** ` as the data. After the `E`, the `FU1` reply has hex 7F where `U1` should be.
 - An unused text label (`Z`) gives a normal reply with no data, so it looks the same as an empty text. String `1` also came back empty, and isn't in the memory configuration.
@@ -76,7 +79,7 @@ From the code (2026-12-31):
 
 ## Plan
 
-Based on the suggested approach in the issue. Steps 3, 5 and 6 are done. Steps 2 and 4 have everything except the sign details.
+Based on the suggested approach in the issue. Steps 1 to 6 are done. Steps 7 and 8 are left.
 
 1. Try `F-` and `F"` on the TeleCaster and record the raw bytes (see Open questions).
 2. Add building read requests.
@@ -91,11 +94,11 @@ Based on the suggested approach in the issue. Steps 3, 5 and 6 are done. Steps 2
 
 - [x] Texts, strings, the memory configuration and the run sequence can be read
 - [x] The settings can be read: time, date, day of the week, 12 or 24-hour format, speaker
-- [ ] Sign type, address, firmware and memory can be read
-- [ ] Dimensions are returned if the sign reports them, and are otherwise empty
+- [x] Sign type, address, firmware and memory can be read
+- [x] Dimensions are returned if the sign reports them, and are otherwise empty
 - [x] No reply, an incomplete reply and a wrong checksum each give a clear error
 - [x] Existing `ISign` implementations still compile
-- [ ] Unit tests cover parsing, including the manual's example replies
+- [x] Unit tests cover parsing, including the manual's example replies
 - [ ] The CLI can show the sign's details and read a text or string
 - [ ] `docs/protocol.md` covers reading, including what was checked on a real sign
 
@@ -105,7 +108,7 @@ To answer on a real sign, with only that sign connected:
 
 - [x] Does the sign reply at 38400 baud, 8 data bits, no parity, 1 stop bit? Yes.
 - [x] Is the reply in the 1-byte format, or the 3-byte format we send? The same format as the request.
-- [ ] What sign type does the TeleCaster report? It doesn't reply to `F-` at address `00`. It might with its own address.
+- [x] What sign type does the TeleCaster report? It never replies to `F-`, but it answers to type `b`, a 4160C.
 
 ### Possible future work (out of scope for this branch)
 
@@ -127,10 +130,12 @@ To answer on a real sign, with only that sign connected:
 - 2026-12-31 — Added `ReadMemoryConfiguration` and `ReadRunSequence`, tested with the TeleCaster's own replies. Start and stop times are left as the sign's codes.
 - 2026-12-31 — Added `ReadTime`, `ReadDate`, `ReadTimeFormat` and `ReadSpeakerEnabled`. `ReadDate` returns null if the date was never set.
 - 2026-12-31 — Set the TeleCaster's clock from the computer and read it back correctly.
+- 2026-12-31 — Added `ReadSignInfo`, `ReadMemoryPool`, `ReadSerialErrors`, `ReadDimensions`, `ReadFirmwareVersions` and `ReadSignIdentity`. Only the last has no real reply to test with.
 
 ---
 
 ## TODO / Up Next
 
 - [ ] Read a string that has a value. It needs `AllocateMemory`, which replaces the sign's memory setup.
-- [ ] Add the sign details requests
+- [ ] Add the CLI commands
+- [ ] Update `docs/protocol.md` and the READMEs
