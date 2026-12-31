@@ -34,18 +34,25 @@ public sealed partial class MainWindow : Window
 	private const int WindowHeight = 640;
 
 	/// <summary>
-	/// The fonts that aren't only for one type of sign. Not every sign has all of these.
+	/// The fonts small enough for two lines. With taller ones, the sign flashes between the lines instead of showing both.
 	/// </summary>
-	private static readonly IReadOnlyList<Item<string>> Fonts = new[]
+	private static readonly IReadOnlyList<Item<string>> TwoLineFonts = new[]
 	{
 		new Item<string>("Default", ""),
 		new Item<string>("5 high", Charsets.FIVE_HIGH_STD),
 		new Item<string>("7 high", Charsets.SEVEN_HIGH_STD),
 		new Item<string>("7 high fancy", Charsets.SEVEN_HIGH_FANCY),
+	};
+
+	/// <summary>
+	/// The fonts that aren't only for one type of sign. Not every sign has all of these.
+	/// </summary>
+	private static readonly IReadOnlyList<Item<string>> Fonts = TwoLineFonts.Concat(new[]
+	{
 		new Item<string>("10 high", Charsets.TEN_HIGH_STD),
 		new Item<string>("Full height", Charsets.FULL_HEIGHT_STD),
 		new Item<string>("Full fancy", Charsets.FULL_HEIGHT_FANCY),
-	};
+	}).ToList();
 
 	private Sign _sign;
 
@@ -100,8 +107,9 @@ public sealed partial class MainWindow : Window
 			UpdateControls();
 		};
 
-		fontBox.ItemsSource = Fonts;
-		fontBox.SelectedItem = Fonts[0];
+		// ShowLines adds the taller fonts when there is only one line
+		fontBox.ItemsSource = TwoLineFonts;
+		fontBox.SelectedItem = TwoLineFonts[0];
 		fontBox.SelectionChanged += (sender, e) => line.FontCode = (fontBox.SelectedItem as Item<string>)?.Value ?? "";
 
 		line.TextChanged += (sender, e) => UpdateControls();
@@ -301,6 +309,10 @@ public sealed partial class MainWindow : Window
 		// The lines set the position
 		TextPosition.Visibility = IsTwoLines ? Visibility.Collapsed : Visibility.Visible;
 		TopColor.Header = IsTwoLines ? "Top colour" : "Colour";
+		var fonts = IsTwoLines ? TwoLineFonts : Fonts;
+		var font = TopFont.SelectedItem as Item<string>;
+		TopFont.ItemsSource = fonts;
+		TopFont.SelectedItem = fonts.Contains(font) ? font : fonts[0];
 		TopFont.Header = IsTwoLines ? "Top font" : "Font";
 		TopMode.Header = IsTwoLines ? "Top mode" : "Mode";
 

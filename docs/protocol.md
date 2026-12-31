@@ -659,6 +659,7 @@ We used an Aspect TeleCaster, a two-line sign with firmware XDF 4.31, at 38400 b
 
 - Top and bottom lines show together.
 - Sections with the same position take turns, and the other line stays as it is.
+- Fonts taller than 7 high don't fit on two lines. The sign quickly flashes between the lines instead.
 
 Colours, using `SignMarkup`:
 

@@ -77,7 +77,8 @@ Type your message on the sign at the top. It shows the message's text and colour
 or position. Put `{}` in the message to show a value there, which you can then update without sending the
 message again.
 
-Turn on "Two lines" to type a top line and a bottom line, each with its own colour, font and mode.
+Turn on "Two lines" to type a top line and a bottom line, each with its own colour, font and mode. Only fonts
+up to 7 high are listed then, because taller ones don't fit on two lines.
 
 To use the app without the source code, publish it to a folder with PowerShell:
 
