@@ -13,6 +13,27 @@ The [protocol notes](docs/protocol.md) explain what is sent to the sign, with an
 
 ![TeleCaster Sign displaying a message using NogginSign.](NogginSign.jpg)
 
+## Install
+
+Add the [NogginSign.Protocols](https://www.nuget.org/packages/NogginSign.Protocols) NuGet package to your project:
+
+```
+dotnet add package NogginSign.Protocols
+```
+
+It works with .NET Core 3.0 or later, including .NET 5 and above. It doesn't support .NET Framework.
+
+Then [connect the sign](#connecting-the-sign) and send it a message:
+
+```csharp
+using NogginSign.Protocols.Alpha;
+using NogginSign.Protocols.Alpha.Constants;
+
+using var sign = new Sign("COM6");
+sign.Connect();
+sign.Send(new SignText($"{Colors.RED}Hello", priority: true));
+```
+
 ## Connecting the sign
 
 Connect the sign's three wires to a 9-pin RS232 (DE-9) male plug:
