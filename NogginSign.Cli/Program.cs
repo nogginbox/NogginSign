@@ -34,8 +34,10 @@ Options for send:
   --position <name>            Such as Fill (default) or MiddleLine
   --mode <name>                Such as NormalAutoMode (default) or NormalHold
   --colour <name>              Such as red or dimgreen
+  --font <name>                5, 7, 7fancy, 10, full or fullfancy. The numbers are heights in pixels.
+                               Not every sign has every font.
   --bottom <text>              Show this on the bottom line, and the other text on the top line.
-                               Both use the same colour and mode, which is NormalHold by default.
+                               Both use the same colour, font and mode. The mode is NormalHold by default.
 
 Options for everything except ports:
   --dry-run                    Show the packet without sending it. No port is needed.";
@@ -56,6 +58,16 @@ var colors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 	["auto"] = Colors.AUTOCOLOR,
 };
 
+var fonts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+{
+	["5"] = Charsets.FIVE_HIGH_STD,
+	["7"] = Charsets.SEVEN_HIGH_STD,
+	["7fancy"] = Charsets.SEVEN_HIGH_FANCY,
+	["10"] = Charsets.TEN_HIGH_STD,
+	["full"] = Charsets.FULL_HEIGHT_STD,
+	["fullfancy"] = Charsets.FULL_HEIGHT_FANCY,
+};
+
 try
 {
 	switch (args.FirstOrDefault())
@@ -70,7 +82,7 @@ try
 			{
 				throw new ArgumentException("Give the text to send, such as: send \"Hello\" --port COM6");
 			}
-			var options = ReadOptions(args.Skip(2), "--port", "--position", "--mode", "--colour", "--bottom", "--dry-run");
+			var options = ReadOptions(args.Skip(2), "--port", "--position", "--mode", "--colour", "--font", "--bottom", "--dry-run");
 			await Send(options, CreateMessage(args[1], options));
 			return 0;
 
@@ -181,17 +193,24 @@ SignText CreateMessage(string text, Dictionary<string, string> options)
 		throw new ArgumentException($"Unknown colour '{colorName}'. Use one of: {string.Join(", ", colors.Keys)}");
 	}
 
+	var font = "";
+	if (options.TryGetValue("--font", out var fontName) && !fonts.TryGetValue(fontName, out font))
+	{
+		throw new ArgumentException($"Unknown font '{fontName}'. Use one of: {string.Join(", ", fonts.Keys)}");
+	}
+	var style = font + color;
+
 	if (hasBottom)
 	{
 		return SignText.FromSections(new[]
 		{
 			// Without a pause here, the bottom line appears straight after the top line
-			new TextSection(Speeds.NO_HOLD + color + text, Position.TopLine, mode),
-			new TextSection(color + bottomText, Position.BottomLine, mode)
+			new TextSection(Speeds.NO_HOLD + style + text, Position.TopLine, mode),
+			new TextSection(style + bottomText, Position.BottomLine, mode)
 		}, priority: true);
 	}
 
-	return new SignText(color + text, position: position, mode: mode, priority: true);
+	return new SignText(style + text, position: position, mode: mode, priority: true);
 }
 
 Task SendSimple(ISignCommand command)

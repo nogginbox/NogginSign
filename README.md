@@ -73,11 +73,11 @@ needs the .NET 10 SDK. Run it from the root of this repository:
 dotnet run --project NogginSign.ExampleWinUI
 ```
 
-Type your message on the sign at the top. It shows the message's text and colour, but not its mode or
-position. Put `{}` in the message to show a value there, which you can then update without sending the
+Type your message on the sign at the top. It shows the message's text and colour, but not its font, mode
+or position. Put `{}` in the message to show a value there, which you can then update without sending the
 message again.
 
-Turn on "Two lines" to type a top line and a bottom line, each with its own colour and mode.
+Turn on "Two lines" to type a top line and a bottom line, each with its own colour, font and mode.
 
 To use the app without the source code, publish it to a folder with PowerShell:
 
@@ -105,6 +105,7 @@ this repository:
 dotnet run --project NogginSign.Cli -- ports
 dotnet run --project NogginSign.Cli -- send "Hello" --port COM6
 dotnet run --project NogginSign.Cli -- send "Hello" --port COM6 --colour red --mode NormalHold --position MiddleLine
+dotnet run --project NogginSign.Cli -- send "Hello" --port COM6 --font full
 dotnet run --project NogginSign.Cli -- send "Hello" --bottom "World" --port COM6
 dotnet run --project NogginSign.Cli -- clear --port COM6
 dotnet run --project NogginSign.Cli -- beep --port COM6

@@ -33,6 +33,20 @@ public sealed partial class MainWindow : Window
 
 	private const int WindowHeight = 640;
 
+	/// <summary>
+	/// The fonts that aren't only for one type of sign. Not every sign has all of these.
+	/// </summary>
+	private static readonly IReadOnlyList<Item<string>> Fonts = new[]
+	{
+		new Item<string>("Default", ""),
+		new Item<string>("5 high", Charsets.FIVE_HIGH_STD),
+		new Item<string>("7 high", Charsets.SEVEN_HIGH_STD),
+		new Item<string>("7 high fancy", Charsets.SEVEN_HIGH_FANCY),
+		new Item<string>("10 high", Charsets.TEN_HIGH_STD),
+		new Item<string>("Full height", Charsets.FULL_HEIGHT_STD),
+		new Item<string>("Full fancy", Charsets.FULL_HEIGHT_FANCY),
+	};
+
 	private Sign _sign;
 
 	private string _signPortName;
@@ -63,8 +77,8 @@ public sealed partial class MainWindow : Window
 		BottomMode.SelectedItem = modes.First(m => m.Value == Mode.NormalHold);
 
 		var colors = new[] { SignColor.None, SignColor.All }.Concat(SignColor.Named).ToList();
-		SetUpLine(TopLine, TopColor, colors);
-		SetUpLine(BottomLine, BottomColor, colors);
+		SetUpLine(TopLine, TopColor, TopFont, colors);
+		SetUpLine(BottomLine, BottomColor, BottomFont, colors);
 		TopLine.Text = "What would you like to say";
 		ShowLines();
 
@@ -76,7 +90,7 @@ public sealed partial class MainWindow : Window
 		Closed += (sender, e) => _sign?.Dispose();
 	}
 
-	private void SetUpLine(SignLine line, ComboBox colorBox, List<SignColor> colors)
+	private void SetUpLine(SignLine line, ComboBox colorBox, ComboBox fontBox, List<SignColor> colors)
 	{
 		colorBox.ItemsSource = colors;
 		colorBox.SelectedItem = SignColor.None;
@@ -85,6 +99,10 @@ public sealed partial class MainWindow : Window
 			line.Color = colorBox.SelectedItem as SignColor;
 			UpdateControls();
 		};
+
+		fontBox.ItemsSource = Fonts;
+		fontBox.SelectedItem = Fonts[0];
+		fontBox.SelectionChanged += (sender, e) => line.FontCode = (fontBox.SelectedItem as Item<string>)?.Value ?? "";
 
 		line.TextChanged += (sender, e) => UpdateControls();
 		line.IsEditingChanged += (sender, e) => SignFrame.BorderBrush = TopLine.IsEditing || BottomLine.IsEditing
@@ -276,12 +294,14 @@ public sealed partial class MainWindow : Window
 		BottomLine.Visibility = bottomVisibility;
 		LineDivider.Visibility = bottomVisibility;
 		BottomColor.Visibility = bottomVisibility;
+		BottomFont.Visibility = bottomVisibility;
 		BottomMode.Visibility = bottomVisibility;
 		BottomRow.Height = new GridLength(IsTwoLines ? 1 : 0, GridUnitType.Star);
 
 		// The lines set the position
 		TextPosition.Visibility = IsTwoLines ? Visibility.Collapsed : Visibility.Visible;
 		TopColor.Header = IsTwoLines ? "Top colour" : "Colour";
+		TopFont.Header = IsTwoLines ? "Top font" : "Font";
 		TopMode.Header = IsTwoLines ? "Top mode" : "Mode";
 
 		if (IsTwoLines)

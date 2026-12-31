@@ -60,6 +60,7 @@
 							<ColumnDefinition Width="*" />
 							<ColumnDefinition Width="*" />
 							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="*" />
 							<ColumnDefinition Width="Auto" />
 						</Grid.ColumnDefinitions>
 						<Grid.RowDefinitions>
@@ -68,16 +69,20 @@
 						</Grid.RowDefinitions>
 						<ComboBox x:Name="TopColor" Header="Colour" ItemTemplate="{StaticResource ColorTemplate}"
 								  HorizontalAlignment="Stretch" />
-						<ComboBox x:Name="TopMode" Grid.Column="1" Header="Mode" DisplayMemberPath="Name"
+						<ComboBox x:Name="TopFont" Grid.Column="1" Header="Font" DisplayMemberPath="Name"
 								  HorizontalAlignment="Stretch" />
-						<ComboBox x:Name="TextPosition" Grid.Column="2" Header="Position" DisplayMemberPath="Name"
+						<ComboBox x:Name="TopMode" Grid.Column="2" Header="Mode" DisplayMemberPath="Name"
 								  HorizontalAlignment="Stretch" />
-						<ToggleSwitch x:Name="TwoLinesSwitch" Grid.Column="3" Header="Two lines" MinWidth="0"
+						<ComboBox x:Name="TextPosition" Grid.Column="3" Header="Position" DisplayMemberPath="Name"
+								  HorizontalAlignment="Stretch" />
+						<ToggleSwitch x:Name="TwoLinesSwitch" Grid.Column="4" Header="Two lines" MinWidth="0"
 									  Toggled="OnTwoLinesToggled" />
 
 						<ComboBox x:Name="BottomColor" Grid.Row="1" Header="Bottom colour" ItemTemplate="{StaticResource ColorTemplate}"
 								  HorizontalAlignment="Stretch" Margin="0,12,0,0" Visibility="Collapsed" />
-						<ComboBox x:Name="BottomMode" Grid.Row="1" Grid.Column="1" Header="Bottom mode" DisplayMemberPath="Name"
+						<ComboBox x:Name="BottomFont" Grid.Row="1" Grid.Column="1" Header="Bottom font" DisplayMemberPath="Name"
+								  HorizontalAlignment="Stretch" Margin="0,12,0,0" Visibility="Collapsed" />
+						<ComboBox x:Name="BottomMode" Grid.Row="1" Grid.Column="2" Header="Bottom mode" DisplayMemberPath="Name"
 								  HorizontalAlignment="Stretch" Margin="0,12,0,0" Visibility="Collapsed" />
 					</Grid>
 				</Border>

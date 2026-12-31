@@ -10,7 +10,7 @@ namespace NogginSign.ExampleWinUI;
 
 /// <summary>
 /// A line of the sign that can be typed on.
-/// It shows roughly what the sign will look like, apart from the mode and position.
+/// It shows roughly what the sign will look like, apart from the font, mode and position.
 /// </summary>
 public sealed partial class SignLine : UserControl
 {
@@ -62,6 +62,11 @@ public sealed partial class SignLine : UserControl
 	}
 
 	/// <summary>
+	/// The code for the font to use, or empty to let the sign choose
+	/// </summary>
+	public string FontCode { get; set; } = "";
+
+	/// <summary>
 	/// What to show in place of <see cref="ValuePlaceholder"/>
 	/// </summary>
 	public string Value
@@ -91,17 +96,17 @@ public sealed partial class SignLine : UserControl
 	}
 
 	/// <summary>
-	/// The text to send, with its colour codes. This is empty if there is nothing to show.
+	/// The text to send, with its font and colour codes. This is empty if there is nothing to show.
 	/// </summary>
 	public string ToSignText()
 	{
 		if (_color == SignColor.All)
 		{
-			return String.Join(" ", SignColor.Named.Select(c => c.Code + c.Name));
+			return FontCode + String.Join(" ", SignColor.Named.Select(c => c.Code + c.Name));
 		}
 
-		// Empty text clears the message, so don't add a colour code to it
-		return String.IsNullOrWhiteSpace(Text) ? "" : _color.Code + Text;
+		// Empty text clears the message, so don't add codes to it
+		return String.IsNullOrWhiteSpace(Text) ? "" : FontCode + _color.Code + Text;
 	}
 
 	private void OnFocusChanged(bool isEditing)
