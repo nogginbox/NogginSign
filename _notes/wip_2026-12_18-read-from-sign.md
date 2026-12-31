@@ -40,6 +40,7 @@ Checked on the TeleCaster (2026-12-31, COM8, 38400 baud 8N1, type `Z`, address `
 - A 3-byte request gets a 3-byte reply with no `NUL`s. A 1-byte request gets a 1-byte reply with 20 `NUL`s. The checksum is over the 1-byte form in both.
 - Replies start within about 10 ms.
 - `F-` got no reply in either format, even after 20 seconds in the 3-byte format and 12 in the 1-byte format, or with type `?`. So we don't know the sign type.
+- New values take a while to show up in reads: up to about 1.4 seconds for the time, and 0.5 seconds for the date and day of the week. Reading sooner gives the old value.
 - `FU1` and `Fv` reply with ` *** NOT SUPPORTED *** ` as the data. After the `E`, the `FU1` reply has hex 7F where `U1` should be.
 - An unused text label (`Z`) gives a normal reply with no data, so it looks the same as an empty text. String `1` also came back empty, and isn't in the memory configuration.
 
@@ -57,7 +58,7 @@ Priority message test, sent with `Send` and read back with `Read`:
 | `F$` | `AAU4F43FFFE`, then the same for labels `B` to `K` |
 | `F.` | `TUABCDEFGHIJK` |
 | `F` + space | `0003` |
-| `F;` | `0101XX` (the year isn't digits, so a date parser must allow for this) |
+| `F;` | `0101XX` (the date had never been set. After `SetDate`, the year is digits.) |
 | `F&` | `1` |
 | `F'` | `M` |
 | `F!` | `00` |
@@ -75,7 +76,7 @@ From the code (2026-12-31):
 
 ## Plan
 
-Based on the suggested approach in the issue. Steps 3, 5 and 6 are done. Steps 2 and 4 have the day of the week, texts, strings, memory configuration and run sequence so far.
+Based on the suggested approach in the issue. Steps 3, 5 and 6 are done. Steps 2 and 4 have everything except the sign details.
 
 1. Try `F-` and `F"` on the TeleCaster and record the raw bytes (see Open questions).
 2. Add building read requests.
@@ -89,7 +90,7 @@ Based on the suggested approach in the issue. Steps 3, 5 and 6 are done. Steps 2
 ### Acceptance criteria
 
 - [x] Texts, strings, the memory configuration and the run sequence can be read
-- [ ] The settings can be read: time, date, day of the week, 12 or 24-hour format, speaker
+- [x] The settings can be read: time, date, day of the week, 12 or 24-hour format, speaker
 - [ ] Sign type, address, firmware and memory can be read
 - [ ] Dimensions are returned if the sign reports them, and are otherwise empty
 - [x] No reply, an incomplete reply and a wrong checksum each give a clear error
@@ -124,10 +125,12 @@ To answer on a real sign, with only that sign connected:
 - 2026-12-31 — Tried every request on the TeleCaster. Changed `Sign.Read` to send 1-byte requests, because the sign replies in the format of the request. Read a priority message back correctly.
 - 2026-12-31 — Fixed underscores in messages, which could make the sign lose the whole message. Apps that typed `_5F` themselves will now see those characters, so mention it in the release notes.
 - 2026-12-31 — Added `ReadMemoryConfiguration` and `ReadRunSequence`, tested with the TeleCaster's own replies. Start and stop times are left as the sign's codes.
+- 2026-12-31 — Added `ReadTime`, `ReadDate`, `ReadTimeFormat` and `ReadSpeakerEnabled`. `ReadDate` returns null if the date was never set.
+- 2026-12-31 — Set the TeleCaster's clock from the computer and read it back correctly.
 
 ---
 
 ## TODO / Up Next
 
 - [ ] Read a string that has a value. It needs `AllocateMemory`, which replaces the sign's memory setup.
-- [ ] Add the other requests: settings (time, date, time format, speaker) and sign details
+- [ ] Add the sign details requests
