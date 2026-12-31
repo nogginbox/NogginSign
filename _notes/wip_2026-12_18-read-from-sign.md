@@ -79,7 +79,7 @@ From the code (2026-12-31):
 
 ## Plan
 
-Based on the suggested approach in the issue. Steps 1 to 6 are done. Steps 7 and 8 are left.
+Based on the suggested approach in the issue. Steps 1 to 7 are done. Step 8 is left.
 
 1. Try `F-` and `F"` on the TeleCaster and record the raw bytes (see Open questions).
 2. Add building read requests.
@@ -99,7 +99,7 @@ Based on the suggested approach in the issue. Steps 1 to 6 are done. Steps 7 and
 - [x] No reply, an incomplete reply and a wrong checksum each give a clear error
 - [x] Existing `ISign` implementations still compile
 - [x] Unit tests cover parsing, including the manual's example replies
-- [ ] The CLI can show the sign's details and read a text or string
+- [x] The CLI can show the sign's details and read a text or string
 - [ ] `docs/protocol.md` covers reading, including what was checked on a real sign
 
 ### Open questions
@@ -131,11 +131,11 @@ To answer on a real sign, with only that sign connected:
 - 2026-12-31 — Added `ReadTime`, `ReadDate`, `ReadTimeFormat` and `ReadSpeakerEnabled`. `ReadDate` returns null if the date was never set.
 - 2026-12-31 — Set the TeleCaster's clock from the computer and read it back correctly.
 - 2026-12-31 — Added `ReadSignInfo`, `ReadMemoryPool`, `ReadSerialErrors`, `ReadDimensions`, `ReadFirmwareVersions` and `ReadSignIdentity`. Only the last has no real reply to test with.
+- 2026-12-31 — Added `info`, `read-text` and `read-string` to the CLI, and tried them on the TeleCaster.
 
 ---
 
 ## TODO / Up Next
 
 - [ ] Read a string that has a value. It needs `AllocateMemory`, which replaces the sign's memory setup.
-- [ ] Add the CLI commands
-- [ ] Update `docs/protocol.md` and the READMEs
+- [ ] Update `docs/protocol.md`, and add reading to the READMEs. The CLI section of the main README is done.
