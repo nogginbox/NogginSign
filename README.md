@@ -172,6 +172,22 @@ sign.Send(new SignText($"{ClockCodes.TIME} {ClockCodes.Date(DateFormat.DayMonthY
 According to the Python library, the sign doesn't move on to the next date by itself, so set the date
 each day.
 
+## Read from the sign
+
+`Read` asks the sign what is on it and how it is set up:
+
+```csharp
+SignText message = sign.Read(new ReadText(priority: true));
+SignText text = sign.Read(new ReadText("A"));
+SignString value = sign.Read(new ReadString("1"));
+SignInfo info = sign.Read(new ReadSignInfo());
+```
+
+Connect only one sign when you read. If it doesn't reply properly, you get a `NogginSignReplyException`.
+
+The [protocol notes](docs/protocol.md#read-from-the-sign) list everything you can read. Not every sign supports all
+of it.
+
 ## Differences from the Python library
 
 This library was forked from the Python library [alphasign](https://alphasign.readthedocs.io/en/latest/).
