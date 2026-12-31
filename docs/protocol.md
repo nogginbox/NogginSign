@@ -428,8 +428,8 @@ checksums.
 
 ## Things to watch out for
 
-- **Underscores:** the sign treats `_` as the start of a control code, and NogginSign doesn't change the ones in
-  your text. `_5F` should show an underscore, but we haven't tried it.
+- **Underscores:** the sign treats `_` as the start of a control code, so NogginSign sends the ones in your text as
+  `_5F`. Do the same if you write your own `ISignCommand`, because a plain `_` can lose the whole message.
 - **Accents and symbols:** `Sign` sends plain ASCII, so characters such as `é` and `£` arrive as `?`.
 - **New lines:** use `PacketConstants.CR`. `PacketConstants.NEWLINE` is hex 0A, which the manual gives no
   meaning to.

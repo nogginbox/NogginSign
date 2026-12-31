@@ -36,14 +36,15 @@ internal class Packet
     }
 
     /// <summary>
-    /// Converts each control code to an underscore and its two digit hex value, so ESC becomes _1B
+    /// Converts each control code to an underscore and its two digit hex value, so ESC becomes _1B.
+    /// Underscores are converted too, because the sign would treat them as the start of a control code.
     /// </summary>
     private static string ToThreeByteFormat(string packet)
     {
         var result = new StringBuilder(packet.Length);
         foreach (var character in packet)
         {
-            if (character < ' ')
+            if (character < ' ' || character == '_')
             {
                 result.Append('_').Append(((int)character).ToString("X2", CultureInfo.InvariantCulture));
             }
