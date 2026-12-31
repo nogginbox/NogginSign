@@ -1,6 +1,7 @@
 ﻿using NogginSign.Protocols.Alpha.Constants;
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace NogginSign.Protocols.Alpha;
 
@@ -54,6 +55,17 @@ internal class Packet
             }
         }
         return result.ToString();
+    }
+
+    /// <summary>
+    /// Converts a packet to the standard 1-byte format (see section 5.1 of the protocol), so _1B becomes ESC.
+    /// The nulls at the start let the sign work out the baud rate.
+    /// </summary>
+    internal static string ToOneByteFormat(string packet)
+    {
+        var contents = Regex.Replace(packet, "_([01][0-9A-F]|5F)",
+            match => ((char)int.Parse(match.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture)).ToString());
+        return "\0".Repeat(5) + contents;
     }
 
 }

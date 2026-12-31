@@ -42,6 +42,14 @@ public class PacketTests
         Assert.Equal($"_01Z00_02G1{expected}_04", new SignString(text).ToString());
     }
 
+    [Fact]
+    public void Underscores_are_kept_in_the_one_byte_format()
+    {
+        var packet = new Packet("Aa_1Bb\u001B").ToString();
+
+        Assert.Equal("\0\0\0\0\0\u0001Z00\u0002Aa_1Bb\u001B\u0004", Packet.ToOneByteFormat(packet));
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]
