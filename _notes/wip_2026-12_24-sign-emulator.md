@@ -41,7 +41,11 @@ Decisions and findings that anyone picking this up needs to know:
 - **DECIDED (2026-12-31): one app can connect at a time**, like a real COM port. A second one gets a clear error.
 - `SignConversation` has the pauses and reply handling that `Sign` and `EmulatorSign` share. Each has its own `ISignLink` to
   carry the bytes, such as `SerialLink`.
-- Pipe streams don't support read timeouts, so the pipe's link needs its own way to stop waiting for a reply.
+- Pipe streams don't support read timeouts. `PipeLink` leaves the read running after a timeout, and the next read uses it.
+- When an app connects, the emulator sends one byte first: `06` if it is free or `15` if another app is using it. It waits a
+  second before it says that it's in use, because the last app may have only just finished.
+- The pipe's name is in both `EmulatorSign` and `EmulatorServer`, because they don't share code. `EmulatorServer` only lets
+  the same user connect.
 - The TeleCaster doesn't reply to `F-`, so the CLI's `info` command waits a few seconds and then shows "Not reported by this
   sign". The emulator should do the same.
 
@@ -71,7 +75,7 @@ This is a suggested order. The full task list is in the issue.
 
 1. **Done:** get the draft emulator code compiling, and test it with the library's own commands and read requests.
 2. **Done, but not yet tried on a real sign:** move the sending, pauses and reply handling out of `Sign`, without changing how it behaves.
-3. Add `EmulatorSign` and the emulator's named pipe server, and test them together.
+3. **Done:** add `EmulatorSign` and the emulator's named pipe server, and test them together.
 4. Draw the sign: layout, fonts, colours, pictures and two lines, then the animated modes.
 5. Build the Blazor UI, with the sign and a log of packets.
 6. Package it as a .NET tool that uses a free port, opens the browser and only accepts connections from the same computer.
@@ -99,6 +103,7 @@ None at the moment.
   packet that ended in an underscore never finishing. Removed `SignPort.cs`, because a named pipe replaces the serial port.
 - 2026-12-31 — Moved the pauses and reply handling out of `Sign` into `SignConversation`, and the serial port into
   `SerialLink`.
+- 2026-12-31 — Added `EmulatorSign` and `EmulatorServer`, with tests that connect them through a real pipe.
 
 ---
 
@@ -106,4 +111,5 @@ None at the moment.
 
 - [ ] Check that sending and reading still work on a real sign, because the code in `Sign` was moved. The sign wasn't
   available when this was done.
-- [ ] Add `EmulatorSign` and the named pipe server
+- [ ] Draw the sign
+- [ ] Try the named pipe on macOS and Linux. It has only been tested on Windows.
