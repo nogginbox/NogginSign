@@ -18,7 +18,7 @@ Decisions and findings that anyone picking this up needs to know.
 - Each request is an `ISignRequest<TResult>`, which builds its packet and parses its own reply. `Reply.GetData` does the shared checks. `FakeSign.Replies` holds prepared replies.
 - **DECIDED (2026-12-31):** `Sign.Read` sends requests in the 1-byte format, because the sign replies in the format of the request. `Reply` then only needs to understand the 1-byte format, and an underscore in a message can't be mistaken for a control code. `Send` still uses the 3-byte format.
 - `ReadText` and `ReadString` return a `SignText` and a `SignString`, so what is read can be sent back. Limits on that:
-  - The size is not the allocated size, which is only in the memory configuration (`F$`).
+  - The size is not the allocated size, which comes from `ReadMemoryConfiguration`.
   - `Sign.Send` writes ASCII, so characters above hex 7F are read correctly but not sent back correctly.
   - A text with a mode but no characters, such as a graphic on its own, loses the mode when sent back, because `SignText` leaves it out.
   - A position or mode we don't have a constant for throws a `NogginSignReplyException` with the raw bytes.
@@ -75,7 +75,7 @@ From the code (2026-12-31):
 
 ## Plan
 
-Based on the suggested approach in the issue. Steps 3, 5 and 6 are done. Steps 2 and 4 have the day of the week, texts and strings so far.
+Based on the suggested approach in the issue. Steps 3, 5 and 6 are done. Steps 2 and 4 have the day of the week, texts, strings, memory configuration and run sequence so far.
 
 1. Try `F-` and `F"` on the TeleCaster and record the raw bytes (see Open questions).
 2. Add building read requests.
@@ -88,7 +88,7 @@ Based on the suggested approach in the issue. Steps 3, 5 and 6 are done. Steps 2
 
 ### Acceptance criteria
 
-- [ ] Texts, strings, the memory configuration and the run sequence can be read
+- [x] Texts, strings, the memory configuration and the run sequence can be read
 - [ ] The settings can be read: time, date, day of the week, 12 or 24-hour format, speaker
 - [ ] Sign type, address, firmware and memory can be read
 - [ ] Dimensions are returned if the sign reports them, and are otherwise empty
@@ -123,10 +123,11 @@ To answer on a real sign, with only that sign connected:
 - 2026-12-31 — Added `ReadText` and `ReadString`, tested with the manual's example replies (tables 46 and 59). Not tried on a sign.
 - 2026-12-31 — Tried every request on the TeleCaster. Changed `Sign.Read` to send 1-byte requests, because the sign replies in the format of the request. Read a priority message back correctly.
 - 2026-12-31 — Fixed underscores in messages, which could make the sign lose the whole message. Apps that typed `_5F` themselves will now see those characters, so mention it in the release notes.
+- 2026-12-31 — Added `ReadMemoryConfiguration` and `ReadRunSequence`, tested with the TeleCaster's own replies. Start and stop times are left as the sign's codes.
 
 ---
 
 ## TODO / Up Next
 
 - [ ] Read a string that has a value. It needs `AllocateMemory`, which replaces the sign's memory setup.
-- [ ] Add the other requests: memory configuration, run sequence, settings and sign details
+- [ ] Add the other requests: settings (time, date, time format, speaker) and sign details
