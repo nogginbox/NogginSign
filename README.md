@@ -79,6 +79,23 @@ message again.
 
 Turn on "Two lines" to type a top line and a bottom line, each with its own colour and mode.
 
+To use the app without the source code, publish it to a folder with PowerShell:
+
+```powershell
+dotnet publish NogginSign.ExampleWinUI -c Release -o "$env:LOCALAPPDATA\Programs\NogginSign"
+```
+
+Then add it to the Start menu as "NogginSign Writer":
+
+```powershell
+$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\NogginSign Writer.lnk")
+$shortcut.TargetPath = "$env:LOCALAPPDATA\Programs\NogginSign\NogginSign.ExampleWinUI.exe"
+$shortcut.Save()
+```
+
+It needs the .NET 10 Desktop Runtime, which comes with the SDK. To update the app, close it and publish it again. To
+remove it, delete the folder and the shortcut.
+
 ## Command line tool
 
 `NogginSign.Cli` sends test messages to a sign and reads what is on it. It needs the .NET 10 SDK. Run it from the root of
