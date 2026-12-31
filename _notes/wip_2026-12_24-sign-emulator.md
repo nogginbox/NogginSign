@@ -39,10 +39,9 @@ Decisions and findings that anyone picking this up needs to know:
   package. It is only a small connection class. Everything else stays in the .NET tool, so that it doesn't bloat people's
   projects.
 - **DECIDED (2026-12-31): one app can connect at a time**, like a real COM port. A second one gets a clear error.
-- `Sign` is sealed and creates its own `SerialPort`. Its pauses (after a picture's size, and after clearing or allocating
-  memory) and reply handling need to move somewhere that `EmulatorSign` can share.
-- `Sign` relies on `SerialPort.ReadTimeout`. Pipe streams don't support read timeouts, so the shared code needs another way
-  to stop waiting for a reply.
+- `SignConversation` has the pauses and reply handling that `Sign` and `EmulatorSign` share. Each has its own `ISignLink` to
+  carry the bytes, such as `SerialLink`.
+- Pipe streams don't support read timeouts, so the pipe's link needs its own way to stop waiting for a reply.
 - The TeleCaster doesn't reply to `F-`, so the CLI's `info` command waits a few seconds and then shows "Not reported by this
   sign". The emulator should do the same.
 
@@ -71,7 +70,7 @@ Some of its behaviour is a guess, because the notes don't cover it:
 This is a suggested order. The full task list is in the issue.
 
 1. **Done:** get the draft emulator code compiling, and test it with the library's own commands and read requests.
-2. Move the sending, pauses and reply handling out of `Sign`, without changing how it behaves.
+2. **Done, but not yet tried on a real sign:** move the sending, pauses and reply handling out of `Sign`, without changing how it behaves.
 3. Add `EmulatorSign` and the emulator's named pipe server, and test them together.
 4. Draw the sign: layout, fonts, colours, pictures and two lines, then the animated modes.
 5. Build the Blazor UI, with the sign and a log of packets.
@@ -98,9 +97,13 @@ None at the moment.
   `NogginSign.Emulator/` was uncommitted.
 - 2026-12-31 — Moved the draft code to `NogginSign.Emulator.Core`, added it to the solution and wrote tests for it. Fixed a
   packet that ended in an underscore never finishing. Removed `SignPort.cs`, because a named pipe replaces the serial port.
+- 2026-12-31 — Moved the pauses and reply handling out of `Sign` into `SignConversation`, and the serial port into
+  `SerialLink`.
 
 ---
 
 ## TODO / Up Next
 
-- [ ] Move the sending, pauses and reply handling out of `Sign`, so that `EmulatorSign` can share them
+- [ ] Check that sending and reading still work on a real sign, because the code in `Sign` was moved. The sign wasn't
+  available when this was done.
+- [ ] Add `EmulatorSign` and the named pipe server
