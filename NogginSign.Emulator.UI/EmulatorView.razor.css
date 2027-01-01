@@ -32,6 +32,27 @@
 	margin-bottom: 0.75rem;
 }
 
+.options {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+
+button {
+	padding: 0.25rem 0.75rem;
+	border: 1px solid var(--muted);
+	border-radius: 0.5rem;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 0.9rem;
+	cursor: pointer;
+}
+
+button:hover {
+	background: var(--panel);
+}
+
 h2 {
 	margin: 0;
 	font-size: 1.1rem;

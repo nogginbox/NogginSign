@@ -51,6 +51,23 @@ public sealed class EmulatorSignTests : IAsyncLifetime
 	}
 
 	[Fact]
+	public void Clearing_the_log_keeps_the_message()
+	{
+		using var sign = Connect();
+		sign.Send(new SignText("Hello", priority: true));
+		sign.Read(new ReadSignInfo());
+		var changes = 0;
+		_server.Changed += () => changes++;
+
+		_server.ClearLog();
+
+		Assert.Empty(_server.GetLog());
+		Assert.Equal(1, changes);
+		Assert.Equal("Hello", sign.Read(new ReadText(priority: true)).Text);
+		Assert.Single(_server.GetLog());
+	}
+
+	[Fact]
 	public void Stores_the_largest_picture()
 	{
 		var picture = new SignPicture(Enumerable.Repeat(new string('3', 255), 31), label: "B");

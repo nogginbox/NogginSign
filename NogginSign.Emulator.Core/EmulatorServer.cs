@@ -57,6 +57,18 @@ public class EmulatorServer
 	}
 
 	/// <summary>
+	/// Empties the log. The sign keeps its messages.
+	/// </summary>
+	public void ClearLog()
+	{
+		lock (_log)
+		{
+			_log.Clear();
+		}
+		Changed?.Invoke();
+	}
+
+	/// <summary>
 	/// Is there an emulator that already uses the pipe
 	/// </summary>
 	public static async Task<bool> IsRunningAsync(string pipeName = DefaultPipeName)

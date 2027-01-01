@@ -132,6 +132,7 @@ None at the moment.
 - 2027-01-01 — The WinUI app only lists the emulator if it's running when the app opens or Refresh is pressed.
 - 2027-01-01 — Split the packets in the log into tokens. An underscore that isn't part of a code is now kept in the log, so
   that you can see where the mistake is.
+- 2027-01-01 — Added a button that clears the log and keeps the sign's messages.
 
 ---
 

@@ -13,7 +13,13 @@
 	<section>
 		<div class="heading">
 			<h2>Received</h2>
-			<label><input type="checkbox" @bind="_showRaw" /> Show as sent</label>
+			@if (_log.Count > 0)
+			{
+				<div class="options">
+					<label><input type="checkbox" @bind="_showRaw" /> Show as sent</label>
+					<button type="button" @onclick="Server.ClearLog">Clear log</button>
+				</div>
+			}
 		</div>
 		@if (_log.Count == 0)
 		{
