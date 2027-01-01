@@ -1,5 +1,7 @@
-﻿using System;
+﻿using NogginSign.Protocols.Alpha;
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.IO.Ports;
 using System.Linq;
 using System.Management;
@@ -31,19 +33,39 @@ public class SerialPortInfo
 	public bool IsBluetooth { get; }
 
 	/// <summary>
-	/// Finds the available ports. Bluetooth ports are last, because a sign is unlikely to be on one.
+	/// Finds the available ports, and the emulator if it is running. Bluetooth ports are last, because a sign is unlikely to be on one.
 	/// </summary>
 	public static List<SerialPortInfo> GetAll()
 	{
 		var devices = GetDevices();
 
-		return SerialPort.GetPortNames()
+		var ports = SerialPort.GetPortNames()
 			.Distinct()
 			.Select(name => devices.TryGetValue(name, out var device) ? device : new SerialPortInfo(name, name, false))
 			.OrderBy(port => port.IsBluetooth)
 			.ThenBy(port => port.PortName.Length)
 			.ThenBy(port => port.PortName)
 			.ToList();
+		if (IsEmulatorRunning())
+		{
+			ports.Insert(0, Emulator);
+		}
+		return ports;
+	}
+
+	/// <summary>
+	/// Looks for the emulator's pipe in the list of pipes. Connecting to it could get in the way of another app that is using it.
+	/// </summary>
+	private static bool IsEmulatorRunning()
+	{
+		try
+		{
+			return Directory.EnumerateFiles(@"\\.\pipe\").Any(path => path.EndsWith($@"\{EmulatorSign.PipeName}", StringComparison.OrdinalIgnoreCase));
+		}
+		catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+		{
+			return false;
+		}
 	}
 
 	private static Dictionary<string, SerialPortInfo> GetDevices()

@@ -125,6 +125,7 @@ None at the moment.
 - 2026-12-31 — Added the emulator to the WinUI app's port list and the CLI (`--port emulator`), and wrote the docs. Checked
   both apps with the emulator.
 - 2026-12-31 — Gave the page a `.localhost` address and a port that is usually the same.
+- 2027-01-01 — The WinUI app only lists the emulator if it's running when the app opens or Refresh is pressed.
 
 ---
 

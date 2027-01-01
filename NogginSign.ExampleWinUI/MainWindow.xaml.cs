@@ -154,11 +154,9 @@ public sealed partial class MainWindow : Window
 		try
 		{
 			var ports = await Task.Run(SerialPortInfo.GetAll);
-			var hasSerialPort = ports.Count > 0;
-			ports.Add(SerialPortInfo.Emulator);
 			SignPort.ItemsSource = ports;
-			SignPort.SelectedItem = ports.FirstOrDefault(p => p.PortName == selectedPortName) ?? ports[0];
-			ShowStatus(hasSerialPort ? "" : "No serial ports found. Plug in the sign and press Refresh, or start the emulator.");
+			SignPort.SelectedItem = ports.FirstOrDefault(p => p.PortName == selectedPortName) ?? ports.FirstOrDefault();
+			ShowStatus(ports.Count == 0 ? "No serial ports found. Plug in the sign or start the emulator, then press Refresh." : "");
 		}
 		catch (Exception ex)
 		{

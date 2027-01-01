@@ -10,8 +10,10 @@ namespace NogginSign.Protocols.Alpha;
 /// </summary>
 public sealed class EmulatorSign : ISign, IDisposable
 {
-	/// <summary>This must be the same as the name in the emulator</summary>
-	private const string DefaultPipeName = "NogginSign.Emulator";
+	/// <summary>
+	/// The named pipe that the emulator listens on. This must be the same as the name in the emulator.
+	/// </summary>
+	public const string PipeName = "NogginSign.Emulator";
 
 	/// <summary>What the emulator sends first if it is free, and not in use by another app</summary>
 	private const byte Ready = 0x06;
@@ -26,7 +28,7 @@ public sealed class EmulatorSign : ISign, IDisposable
 	private SignConversation _conversation;
 
 	public EmulatorSign()
-		: this(DefaultPipeName)
+		: this(PipeName)
 	{
 	}
 
