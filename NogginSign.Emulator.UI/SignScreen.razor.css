@@ -8,6 +8,10 @@
 canvas {
 	display: block;
 	width: 100%;
+	/* Keeps all of a tall sign on the page */
+	max-width: calc(70vh * var(--columns) / var(--rows));
+	margin: 0 auto;
+	aspect-ratio: var(--columns) / var(--rows);
 	border-radius: 0.2rem;
 	background: #0a0808;
 }

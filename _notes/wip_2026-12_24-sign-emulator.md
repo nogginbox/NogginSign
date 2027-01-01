@@ -32,6 +32,7 @@ Decisions and findings that anyone picking this up needs to know:
 - **DECIDED (2026-12-31): copy the TeleCaster** described in `docs/protocol.md`, including what it rejects. Special effects
   and graphics use a simple stand-in instead of the real animations.
 - **DECIDED (2026-12-31): the sign's size is configurable**, with `--width` and `--height` options. The default is 192 x 16.
+  Since 2027-01-01, the Settings button on the page changes it too, for every page that is open. That isn't saved.
   The TeleCaster's width hasn't been measured, but the photo in the README suggests around 180 to 192.
 - **DECIDED (2026-12-31): three projects.** `NogginSign.Emulator` is the .NET tool, `NogginSign.Emulator.Core` is the sign's
   behaviour and `NogginSign.Emulator.UI` is the Razor components.
@@ -135,6 +136,8 @@ None at the moment.
   that you can see where the mistake is.
 - 2027-01-01 — Added a button that clears the log and keeps the sign's messages.
 - 2027-01-01 — The 5 high fonts are now 5 pixels high and show all text in capitals, like the real sign.
+- 2027-01-01 — Rebased onto `main`, which now converts colour tags in all text.
+- 2027-01-01 — Added a Settings button and popup for changing the sign's size while it's running.
 
 ---
 

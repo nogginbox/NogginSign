@@ -13,6 +13,9 @@ export function draw(canvas, pixels, columns, rows) {
 	if (canvas.width !== columns * pitch || canvas.height !== rows * pitch) {
 		canvas.width = columns * pitch;
 		canvas.height = rows * pitch;
+	}
+	// Signs of different sizes can have the same size of canvas, so check the LEDs too
+	if (sprites.get(canvas)?.[0].width !== pitch) {
 		sprites.set(canvas, colors.map(color => createLed(pitch, color)));
 	}
 

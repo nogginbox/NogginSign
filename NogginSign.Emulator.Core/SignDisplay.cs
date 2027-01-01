@@ -12,6 +12,11 @@ public class SignDisplay
 	public const int DefaultWidth = 192;
 	public const int DefaultHeight = 16;
 
+	public const int MinWidth = 16;
+	public const int MaxWidth = 512;
+	public const int MinHeight = 8;
+	public const int MaxHeight = 64;
+
 	/// <summary>The height of a line in the normal font, with the gap below it</summary>
 	internal const int LineHeight = 8;
 
@@ -25,7 +30,7 @@ public class SignDisplay
 	private readonly EmulatedSign _sign;
 
 	/// <summary>What is on the sign from the pages before this one</summary>
-	private readonly PixelGrid _screen;
+	private PixelGrid _screen;
 
 	private double _pageStart;
 	private int _pageIndex;
@@ -35,10 +40,8 @@ public class SignDisplay
 
 	public SignDisplay(EmulatedSign sign, int width = DefaultWidth, int height = DefaultHeight)
 	{
-		ArgumentOutOfRangeException.ThrowIfLessThan(width, LineHeight);
-		ArgumentOutOfRangeException.ThrowIfLessThan(height, LineHeight);
 		_sign = sign;
-		_screen = new PixelGrid(width, height);
+		_screen = CreateScreen(width, height);
 	}
 
 	public int Width => _screen.Width;
@@ -46,10 +49,23 @@ public class SignDisplay
 	public int Height => _screen.Height;
 
 	/// <summary>
-	/// Draws the sign, in rows from the top left. Each pixel is 0 for off, 1 for red, 2 for green or 3 for amber.
+	/// Changes the size of the sign. It keeps its messages, and starts showing them from the beginning.
+	/// </summary>
+	public void Resize(int width, int height)
+	{
+		var screen = CreateScreen(width, height);
+		lock (_sign.SyncRoot)
+		{
+			_screen = screen;
+			_version = -1;
+		}
+	}
+
+	/// <summary>
+	/// Draws the sign
 	/// </summary>
 	/// <param name="time">The time since the emulator started, which must not go backwards</param>
-	public byte[] Draw(TimeSpan time)
+	public SignFrame Draw(TimeSpan time)
 	{
 		lock (_sign.SyncRoot)
 		{
@@ -66,8 +82,17 @@ public class SignDisplay
 					frame[(y * Width) + x] = ResolveColor(pixel, x, y, seconds);
 				}
 			}
-			return frame;
+			return new SignFrame(Width, Height, frame);
 		}
+	}
+
+	private static PixelGrid CreateScreen(int width, int height)
+	{
+		ArgumentOutOfRangeException.ThrowIfLessThan(width, MinWidth);
+		ArgumentOutOfRangeException.ThrowIfGreaterThan(width, MaxWidth);
+		ArgumentOutOfRangeException.ThrowIfLessThan(height, MinHeight);
+		ArgumentOutOfRangeException.ThrowIfGreaterThan(height, MaxHeight);
+		return new PixelGrid(width, height);
 	}
 
 	/// <summary>

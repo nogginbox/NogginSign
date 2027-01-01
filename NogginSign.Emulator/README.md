@@ -28,6 +28,9 @@ address, and a plain one to use if your browser doesn't support `.localhost` nam
 The page also lists everything that the sign receives, with what each part means, and says why if it doesn't accept
 something. Turn on "Show as sent" to see the packets without the explanations.
 
+The Settings button under the sign changes its size. The sign keeps its messages, but goes back to its first size the next time
+it starts. Use the options below to start with another size.
+
 ## Options
 
 | Option | Meaning |

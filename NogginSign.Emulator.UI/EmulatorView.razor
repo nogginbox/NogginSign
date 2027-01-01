@@ -5,10 +5,13 @@
 <main class="emulator">
 	<SignScreen />
 
-	<p class="status" role="status">
-		<span class="dot @(Server.IsAppConnected ? "connected" : null)"></span>
-		@(Server.IsAppConnected ? "An app is connected" : "Ready for an app to connect")
-	</p>
+	<div class="under-sign">
+		<p class="status" role="status">
+			<span class="dot @(Server.IsAppConnected ? "connected" : null)"></span>
+			@(Server.IsAppConnected ? "An app is connected" : "Ready for an app to connect")
+		</p>
+		<SignSettings />
+	</div>
 
 	<section>
 		<div class="heading">

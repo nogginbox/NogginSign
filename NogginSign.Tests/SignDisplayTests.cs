@@ -240,7 +240,7 @@ public class SignDisplayTests
 	}
 
 	[Theory]
-	[InlineData(8, 8)]
+	[InlineData(16, 8)]
 	[InlineData(24, 8)]
 	[InlineData(192, 16)]
 	[InlineData(300, 32)]
@@ -258,7 +258,7 @@ public class SignDisplayTests
 				for (var i = 0; i < 100; i++)
 				{
 					time += 0.1;
-					var frame = display.Draw(TimeSpan.FromSeconds(time));
+					var frame = display.Draw(TimeSpan.FromSeconds(time)).Pixels;
 					Assert.Equal(width * height, frame.Length);
 					isLit |= frame.Any(p => p > 0);
 				}
@@ -289,9 +289,46 @@ public class SignDisplayTests
 		Assert.True(IsLit(Draw(100_000.01), 0, 16));
 	}
 
+	[Fact]
+	public void Messages_are_kept_when_the_size_changes()
+	{
+		Send(new SignText($"{Colors.RED}Hi", mode: Mode.NormalHold, priority: true));
+		Draw(0);
+
+		_display.Resize(64, 8);
+
+		var frame = _display.Draw(TimeSpan.FromSeconds(0.1));
+		Assert.Equal((64, 8, 64 * 8), (frame.Width, frame.Height, frame.Pixels.Length));
+		Assert.Equal(new[] { 0, Red }, frame.Pixels.Select(p => (int)p).Distinct().Order());
+	}
+
+	[Fact]
+	public void Message_moves_to_the_middle_of_the_new_size()
+	{
+		Send(new SignText($"{Colors.RED}Hi", mode: Mode.NormalHold, priority: true));
+		var before = Draw(0);
+
+		_display.Resize(100, 32);
+		_display.Draw(TimeSpan.FromSeconds(1));
+		_display.Resize(40, 16);
+
+		Assert.Equal(before, Draw(2));
+	}
+
+	[Theory]
+	[InlineData(15, 16)]
+	[InlineData(513, 16)]
+	[InlineData(40, 7)]
+	[InlineData(40, 65)]
+	public void Size_must_be_in_range(int width, int height)
+	{
+		Assert.Throws<ArgumentOutOfRangeException>(() => _display.Resize(width, height));
+		Assert.Equal((40, 16), (_display.Width, _display.Height));
+	}
+
 	private byte[] Draw(double seconds)
 	{
-		return _display.Draw(TimeSpan.FromSeconds(seconds));
+		return _display.Draw(TimeSpan.FromSeconds(seconds)).Pixels;
 	}
 
 	private void Send(ISignCommand command)
@@ -303,7 +340,7 @@ public class SignDisplayTests
 	{
 		var sign = new EmulatedSign();
 		sign.Receive(Encoding.ASCII.GetBytes(new SignText(Colors.RED + text, mode: Mode.NormalHold, priority: true).ToString()));
-		Assert.Equal(new SignDisplay(sign, 40, 16).Draw(TimeSpan.Zero), frame);
+		Assert.Equal(new SignDisplay(sign, 40, 16).Draw(TimeSpan.Zero).Pixels, frame);
 	}
 
 	private static void AssertRows(int top, string expected, byte[] frame)

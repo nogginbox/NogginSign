@@ -5,7 +5,7 @@
 @implements IAsyncDisposable
 
 <div class="case">
-	<canvas @ref="_canvas" role="img" aria-label="The sign's display" style="aspect-ratio: @Display.Width / @Display.Height"></canvas>
+	<canvas @ref="_canvas" role="img" aria-label="The sign's display" style="--columns: @_width; --rows: @_height"></canvas>
 </div>
 
 @code {
@@ -14,6 +14,14 @@
 	private ElementReference _canvas;
 	private readonly CancellationTokenSource _closed = new();
 	private IJSObjectReference? _module;
+	private int _width;
+	private int _height;
+
+	protected override void OnInitialized()
+	{
+		_width = Display.Width;
+		_height = Display.Height;
+	}
 
 	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
@@ -36,14 +44,19 @@
 	private async Task DrawFrames(IJSObjectReference module)
 	{
 		using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1.0 / FramesPerSecond));
-		byte[]? last = null;
+		SignFrame? last = null;
 		do
 		{
 			// Every page uses the same clock, so that they all show the same thing
 			var frame = Display.Draw(Time.GetElapsedTime(0));
-			if (last == null || !frame.AsSpan().SequenceEqual(last))
+			if (!frame.LooksLike(last))
 			{
-				await module.InvokeVoidAsync("draw", _closed.Token, _canvas, frame, Display.Width, Display.Height);
+				if (!frame.IsSameSize(last))
+				{
+					(_width, _height) = (frame.Width, frame.Height);
+					StateHasChanged();
+				}
+				await module.InvokeVoidAsync("draw", _closed.Token, _canvas, frame.Pixels, frame.Width, frame.Height);
 				last = frame;
 			}
 		}
