@@ -669,6 +669,8 @@ Colours, using tags:
 - `Colors.Rgb` doesn't work. The sign shows the digits as text, so `Colors.Rgb("00FF00")` before `K` shows `00FF00K`.
   It still stores the code, so the message reads back the same as it was sent.
 
+The 5 high font only has capitals, so lower case text is shown in capitals.
+
 [Reading from the sign](#read-from-the-sign):
 
 - Every request works except the three below.

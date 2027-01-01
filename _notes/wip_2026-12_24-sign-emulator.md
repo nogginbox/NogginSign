@@ -57,8 +57,8 @@ that arrive, and returns each packet with its error and reply.
 - `EmulatedSignTests` sends it the library's own commands and reads its replies with the library.
 - `SignDisplay.Draw` gives the colour of every LED at a time. `TextLayout` turns the stored text into characters, and
   `Transition` has the modes. The page is laid out again for each frame, so strings and the clock change straight away.
-- `Font.cs` is a 5 x 7 pixel font. Every character has been checked by eye. The 5 high and fancy fonts look the same as the
-  normal one, and the 10 high and full height fonts are stretched from it.
+- `Font.cs` has a 5 x 7 pixel font, and a 5 high one with only capitals. Every character has been checked by eye. The fancy
+  fonts look the same as the normal one, and the 10 high and full height fonts are stretched from it.
 - `EmulatedSign.Version` changes when the display should start again. Changing a string doesn't change it, because a sign
   updates those without a restart.
 - It doesn't check the checksum if a packet has one, support the 2-byte format, or check the pause that a real sign needs
@@ -85,6 +85,7 @@ Some of the sign's behaviour is a guess, because the notes don't cover it:
 - After allocating memory, all the texts are shown in order until a run sequence is sent
 - How long pages are held for, and how fast text moves, at each speed
 - Automatic mode rolls text up if it fits, and rotates it if it doesn't
+- The shapes of the 5 high letters, and that they line up with the bottom of 7 high ones
 
 ## Plan
 
@@ -133,6 +134,7 @@ None at the moment.
 - 2027-01-01 — Split the packets in the log into tokens. An underscore that isn't part of a code is now kept in the log, so
   that you can see where the mistake is.
 - 2027-01-01 — Added a button that clears the log and keeps the sign's messages.
+- 2027-01-01 — The 5 high fonts are now 5 pixels high and show all text in capitals, like the real sign.
 
 ---
 

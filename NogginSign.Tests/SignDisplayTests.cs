@@ -39,6 +39,43 @@ public class SignDisplayTests
 			""", Draw(0));
 	}
 
+	[Theory]
+	[InlineData("Hi")]
+	[InlineData("HI")]
+	public void Five_high_font_only_has_capitals(string text)
+	{
+		// The normal font's code is 3, and the 5 high one's is 1
+		Send(new SignText($"{Colors.RED}\u001a1{text}", mode: Mode.NormalHold, priority: true));
+
+		AssertRows(4, """
+			........................................
+			........................................
+			................#..#.###................
+			................#..#..#.................
+			................####..#.................
+			................#..#..#.................
+			................#..#.###................
+			""", Draw(0));
+	}
+
+	[Theory]
+	[InlineData('1')]
+	[InlineData('2')]
+	[InlineData(';')]
+	[InlineData('>')]
+	[InlineData('W')]
+	public void Every_five_high_font_is_five_high(char font)
+	{
+		foreach (var character in Enumerable.Range('!', '~' - '!' + 1).Select(c => (char)c).Where(c => c != '_'))
+		{
+			Send(new SignText($"{Colors.RED}\u001a{font}{character}", mode: Mode.NormalHold, priority: true));
+
+			Assert.False(IsLit(Draw(0), 0, 6), $"{character} is too high");
+			Assert.True(IsLit(Draw(0), 6, 11), $"{character} is blank");
+			Assert.False(IsLit(Draw(0), 11, 16), $"{character} is too low");
+		}
+	}
+
 	[Fact]
 	public void Nothing_is_shown_without_a_message()
 	{

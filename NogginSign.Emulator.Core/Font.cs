@@ -3,7 +3,7 @@
 namespace NogginSign.Emulator;
 
 /// <summary>
-/// A 5 x 7 pixel font
+/// A 5 x 7 pixel font, and a smaller one that is 5 high and only has capitals
 /// </summary>
 internal static class Font
 {
@@ -25,21 +25,43 @@ internal static class Font
 		"4428102844" + "0C5050503C" + "4464544C44" + "0008364100" + "00007F0000" + "0041360800" + "1008081008"); // x to ~
 
 	/// <summary>
+	/// The 5 high characters from space to `, then { to ~. They use the bottom 5 of the 7 rows, so they line up with the
+	/// bottom of the others.
+	/// </summary>
+	private static readonly byte[] SmallColumns = Convert.FromHexString(
+		"0000000000" + "00005C0000" + "000C000C00" + "287C287C28" + "48547C5424" + "4420100844" + "2854284060" + "00000C0000" + // space to '
+		"0038440000" + "0044380000" + "54387C3854" + "10107C1010" + "0040200000" + "1010101000" + "0060600000" + "4020100804" + // ( to /
+		"3844443800" + "00487C4000" + "6454544800" + "4454542800" + "1C10107C00" + "5C54542400" + "3854542000" + "0464140C00" + // 0 to 7
+		"2854542800" + "0854543800" + "0000280000" + "0040340000" + "0010284400" + "0028282800" + "0044281000" + "0454140800" + // 8 to ?
+		"38445C5418" + "7814147800" + "7C54542800" + "3844444400" + "7C44443800" + "7C54544400" + "7C14140400" + "3844547400" + // @ to G
+		"7C10107C00" + "00447C4400" + "2040443C00" + "7C10284400" + "7C40404000" + "7C0810087C" + "7C0810207C" + "3844443800" + // H to O
+		"7C14140800" + "3844643840" + "7C14344800" + "4854542400" + "04047C0404" + "3C40403C00" + "1C2040201C" + "7C2010207C" + // P to W
+		"4428102844" + "0408700804" + "6454544C00" + "007C440000" + "0408102040" + "00447C0000" + "0008040800" + "4040404000" + // X to _
+		"0004080000" + "00107C4400" + "00007C0000" + "00447C1000" + "3008102018"); // ` to ~
+
+	/// <summary>
 	/// The columns of a character, without the blank ones at each side unless it is fixed width
 	/// </summary>
-	public static ReadOnlySpan<byte> GetColumns(char character, bool fixedWidth)
+	public static ReadOnlySpan<byte> GetColumns(char character, bool fixedWidth, bool isSmall)
 	{
 		if (character < ' ' || character > '~')
 		{
 			character = '?';
 		}
 
-		var columns = Columns.AsSpan((character - ' ') * 5, 5);
+		var columns = isSmall ? GetSmallColumns(character) : Columns.AsSpan((character - ' ') * 5, 5);
 		if (fixedWidth)
 		{
 			return columns;
 		}
 
 		return character == ' ' ? columns[..3] : columns.Trim((byte)0);
+	}
+
+	private static ReadOnlySpan<byte> GetSmallColumns(char character)
+	{
+		character = char.ToUpperInvariant(character);
+		var index = character < '{' ? character - ' ' : character - '{' + ('a' - ' ');
+		return SmallColumns.AsSpan(index * 5, 5);
 	}
 }

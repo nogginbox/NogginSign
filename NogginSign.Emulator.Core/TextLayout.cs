@@ -204,14 +204,15 @@ internal class TextLayout
 
 	private void AddCharacter(char character)
 	{
-		// Fonts that are 5 high are drawn 7 high, because there is only one font. Taller ones are stretched.
+		// The 5 high fonts have their own letters. Fonts taller than 7 are stretched.
 		var isFullHeight = _doubleHigh || _font is '8' or '9' or 'Z';
 		var scale = isFullHeight ? Math.Max(1, _signHeight / Font.Height) : 1;
 		var isTenHigh = !isFullHeight && _font is '6' or 'Y' && _signHeight >= 10;
 		var height = isTenHigh ? 10 : Font.Height * scale;
 		var columnScale = scale * (_wide || _font is ';' or '<' or '=' or '>' ? 2 : 1);
 
-		var columns = Font.GetColumns(character, _fixedWidth);
+		var isSmall = !isFullHeight && _font is '1' or '2' or ';' or '>' or 'W';
+		var columns = Font.GetColumns(character, _fixedWidth, isSmall);
 		var pixels = new PixelGrid((columns.Length * columnScale) + (_bold ? 1 : 0), height);
 		var color = GetColor();
 		for (var x = 0; x < columns.Length * columnScale; x++)

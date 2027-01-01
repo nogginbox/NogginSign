@@ -45,7 +45,7 @@ It copies an Aspect TeleCaster, which is a two-line sign with red, green and amb
 
 - One app can connect at a time, and only from the same computer.
 - The special effects and graphics, such as snow and fireworks, all use the same simple effect.
-- There is one style of letter, so the fancy and 5 high fonts look like the normal one.
+- The fancy fonts look like the normal one, and the letter shapes aren't exactly the same as a sign's.
 - It is silent, so beeps are only listed.
 - It isn't a serial port, so other sign software can't connect to it.
 
