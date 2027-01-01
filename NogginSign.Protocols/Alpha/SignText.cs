@@ -27,6 +27,9 @@ public class SignText : SizedSignFile
     /// </summary>
     public bool Priority { get; }
 
+    /// <summary>
+    /// The message as it is sent, with its tags converted to codes
+    /// </summary>
     public string Text { get; }
 
     private readonly Packet _packet;
@@ -35,7 +38,7 @@ public class SignText : SizedSignFile
     /// Creates a message for the sign.
     /// The default position and mode are different from the Python library, which uses MiddleLine and NormalRotate.
     /// </summary>
-    /// <param name="text">The message. Use null or an empty string with <paramref name="priority"/> to clear the priority message.</param>
+    /// <param name="text">The message, which can have <see cref="SignMarkup"/> tags. Use null or an empty string with <paramref name="priority"/> to clear the priority message.</param>
     /// <param name="label">The label of the file on the sign to write to. Not used for priority messages.</param>
     /// <param name="position">Where to show the message</param>
     /// <param name="mode">How to show the message</param>
@@ -45,6 +48,12 @@ public class SignText : SizedSignFile
     /// If this is not set it is 64, or longer if the message needs it.
     /// </param>
     public SignText(string text, string label = "A", Position position = Position.Fill, Mode mode = Mode.NormalAutoMode, bool priority = false, int? size = null)
+        : this(new SignMarkup().Convert(text), label, position, mode, priority, size, isConverted: true)
+    {
+    }
+
+    /// <param name="isConverted">Always true. It makes this different from the public constructor, which converts tags.</param>
+    private SignText(string text, string label, Position position, Mode mode, bool priority, int? size, bool isConverted)
         : base(label, text, size, DefaultSize, MaxSize)
     {
         Mode = mode;
@@ -61,6 +70,14 @@ public class SignText : SizedSignFile
     }
 
     /// <summary>
+    /// Creates a message from text that is already in the sign's format, without looking for tags in it
+    /// </summary>
+    internal static SignText FromSignFormat(string text, string label = "A", Position position = Position.Fill, Mode mode = Mode.NormalAutoMode, bool priority = false, int? size = null)
+    {
+        return new SignText(text, label, position, mode, priority, size, isConverted: true);
+    }
+
+    /// <summary>
     /// Creates a message from several sections, such as a top line and a bottom line that show at the same time.
     /// The sign needs to be tall enough for two lines to do that.
     /// Sections with the same position are shown one after the other.
@@ -74,7 +91,8 @@ public class SignText : SizedSignFile
     /// </param>
     public static SignText FromSections(IEnumerable<TextSection> sections, string label = "A", bool priority = false, int? size = null)
     {
-        var all = sections?.ToList();
+        // Converted together, so that a color from a tag doesn't carry on into the next section
+        var all = sections == null ? null : new SignMarkup().ConvertSections(sections);
         if (all == null || all.Count == 0)
         {
             throw new ArgumentException("Give at least one section", nameof(sections));
@@ -84,7 +102,7 @@ public class SignText : SizedSignFile
         var first = used.FirstOrDefault() ?? all[0];
         var others = used.Skip(1).Select(s => ToModeField(s.Position, s.Mode) + s.Text);
 
-        return new SignText(first.Text + string.Concat(others), label, first.Position, first.Mode, priority, size);
+        return FromSignFormat(first.Text + string.Concat(others), label, first.Position, first.Mode, priority, size);
     }
 
     private static string ToModeField(Position position, Mode mode)

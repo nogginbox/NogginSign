@@ -8,7 +8,7 @@
 
   <PropertyGroup>
     <PackageId>NogginSign.Protocols</PackageId>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <Authors>Nogginbox</Authors>
     <Copyright>Copyright (c) 2009 Matt Sparks and alphasign contributors, 2019-2026 Garsonix Ltd</Copyright>
     <Title>NogginSign.Protocols - Alpha Sign Communications Protocol</Title>

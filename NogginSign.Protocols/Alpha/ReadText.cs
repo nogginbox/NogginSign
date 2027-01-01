@@ -41,7 +41,7 @@ public class ReadText : ISignRequest<SignText>
 		var data = Reply.GetData(reply, $"{CommandCodes.WRITE_TEXT}{_label}");
 		if (!data.StartsWith(PacketConstants.ESC, StringComparison.Ordinal))
 		{
-			return new SignText(data, _label, priority: _priority);
+			return SignText.FromSignFormat(data, _label, priority: _priority);
 		}
 
 		// Escape, then a position, then a mode. Special modes have two characters and start with n.
@@ -54,7 +54,7 @@ public class ReadText : ISignRequest<SignText>
 			throw new NogginSignReplyException($"The text has a position or mode that is not supported. {Reply.Describe(reply)}");
 		}
 
-		return new SignText(data.Substring(textStart), _label, position, mode, _priority);
+		return SignText.FromSignFormat(data.Substring(textStart), _label, position, mode, _priority);
 	}
 
 	public override string ToString()

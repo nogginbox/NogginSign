@@ -29,7 +29,7 @@ public class ReadString : ISignRequest<SignString>
 	/// <inheritdoc />
 	public SignString ParseReply(byte[] reply)
 	{
-		return new SignString(Reply.GetData(reply, $"{CommandCodes.WRITE_STRING}{_label}"), _label);
+		return SignString.FromSignFormat(Reply.GetData(reply, $"{CommandCodes.WRITE_STRING}{_label}"), _label);
 	}
 
 	public override string ToString()

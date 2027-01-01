@@ -9,10 +9,12 @@ namespace NogginSign.Protocols.Alpha;
 
 /// <summary>
 /// Converts tags in a message to the codes the sign uses, such as <c>&lt;color value="red"&gt;Hello&lt;/color&gt;</c>.
-/// The result can be used in a <see cref="SignText"/>, <see cref="SignString"/> or <see cref="TextSection"/>.
+/// <see cref="SignText"/> and <see cref="SignString"/> do this to their text, so you only need this class to
+/// <see cref="Escape"/> text.
 /// <para>
 /// The value is the name of a color or six hex digits. Tags can be nested. Closing a tag goes back to the color
-/// around it, or to the default color. The end of a line also closes the tags that are open.
+/// around it, to the last color code in the text, or to <see cref="Colors.AUTOCOLOR"/>. The end of a line also closes the
+/// tags that are open.
 /// </para>
 /// <para>
 /// Anything that isn't recognized is left in the text. Use <c>&amp;lt;</c>, <c>&amp;gt;</c> and <c>&amp;amp;</c>
@@ -48,13 +50,19 @@ public class SignMarkup
 		@"\A<color\s+value\s*=\s*(?:""(?<value>[^""]*)""|'(?<value>[^']*)')\s*>\z",
 		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+	/// <summary>
+	/// A color code that is already in the text, such as <see cref="Colors.RED"/>
+	/// </summary>
+	private static readonly Regex ColorCode = new Regex(@"\x1C(?:Z[0-9A-Fa-f]{6}|[1-9A-C])", RegexOptions.CultureInvariant);
+
 	private readonly string _defaultColor;
 
 	/// <param name="defaultColor">
 	/// The color to go back to after the outermost tag is closed, from <see cref="Colors"/>.
+	/// A color code in the text before the tag is used instead of this.
 	/// It is not added to text before the first tag.
 	/// </param>
-	public SignMarkup(string defaultColor = Colors.AUTOCOLOR)
+	internal SignMarkup(string defaultColor = Colors.AUTOCOLOR)
 	{
 		if (defaultColor == null || !(NamedColors.ContainsValue(defaultColor) || IsRgbCode(defaultColor)))
 		{
@@ -68,32 +76,41 @@ public class SignMarkup
 	/// Converts the tags in some text
 	/// </summary>
 	/// <param name="text">The text. Null stays null, as that clears a priority message.</param>
-	public string Convert(string text)
+	internal string Convert(string text)
 	{
-		string sentColor = null;
-		return Convert(text, ref sentColor);
+		return Convert(text, new ColorState());
+	}
+
+	/// <summary>
+	/// Changes text so that the sign shows it exactly as it is, even if it looks like a tag.
+	/// Use this for text that you didn't write, such as from a user or another system.
+	/// </summary>
+	/// <param name="text">The text. Null stays null.</param>
+	public static string Escape(string text)
+	{
+		return text?.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 	}
 
 	/// <summary>
 	/// Converts the tags in sections that will be used together in <see cref="SignText.FromSections"/>.
-	/// Use this instead of converting each one by itself, so that a color doesn't carry on into the next section.
+	/// A color from a tag doesn't carry on into the next section.
 	/// </summary>
-	public IReadOnlyList<TextSection> ConvertSections(IEnumerable<TextSection> sections)
+	internal IReadOnlyList<TextSection> ConvertSections(IEnumerable<TextSection> sections)
 	{
 		if (sections == null)
 		{
 			throw new ArgumentNullException(nameof(sections));
 		}
 
-		string sentColor = null;
+		var state = new ColorState();
 		return sections
-			.Select(s => new TextSection(Convert(s.Text, ref sentColor), s.Position, s.Mode))
+			.Select(s => new TextSection(Convert(s.Text, state), s.Position, s.Mode))
 			.ToList();
 	}
 
 	/// <param name="text">The text to convert</param>
-	/// <param name="sentColor">The last color code sent, or null if there hasn't been one</param>
-	private string Convert(string text, ref string sentColor)
+	/// <param name="state">The colors so far, which are updated</param>
+	private string Convert(string text, ColorState state)
 	{
 		if (text == null)
 		{
@@ -106,7 +123,7 @@ public class SignMarkup
 
 		foreach (Match token in Tokens.Matches(text))
 		{
-			AppendText(result, text.Substring(position, token.Index - position), tags, ref sentColor);
+			AppendText(result, text.Substring(position, token.Index - position), tags, state);
 			position = token.Index + token.Length;
 
 			if (token.Groups["open"].Success)
@@ -114,7 +131,7 @@ public class SignMarkup
 				var tag = new ColorTag(ParseColor(token.Value));
 				if (!tag.IsValid)
 				{
-					AppendText(result, token.Value, tags, ref sentColor);
+					AppendText(result, token.Value, tags, state);
 				}
 				tags.Push(tag);
 			}
@@ -123,7 +140,7 @@ public class SignMarkup
 				// Keep this with its opening tag, if that was left in the text or is missing
 				if (tags.Count == 0 || !tags.Peek().IsValid)
 				{
-					AppendText(result, token.Value, tags, ref sentColor);
+					AppendText(result, token.Value, tags, state);
 				}
 				if (tags.Count > 0)
 				{
@@ -132,7 +149,7 @@ public class SignMarkup
 			}
 			else if (token.Groups["escape"].Success)
 			{
-				AppendText(result, Unescape(token.Value), tags, ref sentColor);
+				AppendText(result, Unescape(token.Value), tags, state);
 			}
 			else
 			{
@@ -145,33 +162,50 @@ public class SignMarkup
 			}
 		}
 
-		AppendText(result, text.Substring(position), tags, ref sentColor);
+		AppendText(result, text.Substring(position), tags, state);
 		return result.ToString();
 	}
 
 	/// <summary>
 	/// Adds text, after a color code if the color has changed. Waiting until there is text avoids sending codes that do nothing.
 	/// </summary>
-	private void AppendText(StringBuilder result, string text, Stack<ColorTag> tags, ref string sentColor)
+	private void AppendText(StringBuilder result, string text, Stack<ColorTag> tags, ColorState state)
 	{
 		if (text.Length == 0)
 		{
 			return;
 		}
 
-		var color = tags.FirstOrDefault(t => t.IsValid && !t.HasEnded)?.Color;
-		if (color == null && sentColor != null)
+		var tag = tags.FirstOrDefault(t => t.IsValid && !t.HasEnded);
+		var color = tag?.Color;
+		if (color == null && state.Sent != null)
 		{
-			color = _defaultColor;
+			color = state.Outside ?? _defaultColor;
 		}
 
-		if (color != null && color != sentColor)
+		var codes = ColorCode.Matches(text);
+		var startsWithCode = codes.Count > 0 && codes[0].Index == 0;
+		if (color != null && color != state.Sent && !startsWithCode)
 		{
 			result.Append(color);
-			sentColor = color;
+			state.Sent = color;
 		}
 
 		result.Append(text);
+
+		if (codes.Count > 0)
+		{
+			// This is now the color to go back to, until the tag around it is closed
+			state.Sent = codes[codes.Count - 1].Value;
+			if (tag != null)
+			{
+				tag.Color = state.Sent;
+			}
+			else
+			{
+				state.Outside = state.Sent;
+			}
+		}
 	}
 
 	/// <summary>
@@ -211,6 +245,19 @@ public class SignMarkup
 		};
 	}
 
+	private sealed class ColorState
+	{
+		/// <summary>
+		/// The last color code sent, or null if there hasn't been one
+		/// </summary>
+		public string Sent { get; set; }
+
+		/// <summary>
+		/// The last color code that was in the text outside any tags, or null if there hasn't been one
+		/// </summary>
+		public string Outside { get; set; }
+	}
+
 	private sealed class ColorTag
 	{
 		public ColorTag(string color)
@@ -221,7 +268,7 @@ public class SignMarkup
 		/// <summary>
 		/// The code for this color, or null if the tag has a bad value and was left in the text
 		/// </summary>
-		public string Color { get; }
+		public string Color { get; set; }
 
 		public bool IsValid => Color != null;
 

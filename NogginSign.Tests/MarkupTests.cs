@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text;
 using NogginSign.Protocols.Alpha;
 using NogginSign.Protocols.Alpha.Constants;
 using Xunit;
@@ -16,9 +17,91 @@ public class MarkupTests
 	[Fact]
 	public void Color_tag_works_in_a_text()
 	{
-		var text = new SignMarkup().Convert("Hello <color value=\"red\">world</color>");
+		var text = new SignText("Hello <color value=\"red\">world</color>", mode: Mode.NormalHold);
 
-		Assert.Equal("_01Z00_02AA_1B0bHello _1C1world_04", new SignText(text, mode: Mode.NormalHold).ToString());
+		Assert.Equal("_01Z00_02AA_1B0bHello _1C1world_04", text.ToString());
+		Assert.Equal($"Hello {Colors.RED}world", text.Text);
+	}
+
+	[Fact]
+	public void Color_tag_works_without_being_closed()
+	{
+		var text = new SignText($"{Colors.GREEN}Happy New <color value=\"red\">Year", mode: Mode.NormalHold);
+
+		Assert.Equal("_01Z00_02AA_1B0b_1C2Happy New _1C1Year_04", text.ToString());
+	}
+
+	[Fact]
+	public void Color_tag_works_in_a_string()
+	{
+		Assert.Equal("_01Z00_02G1_1C1Hot_04", new SignString("<color value='red'>Hot</color>").ToString());
+	}
+
+	[Fact]
+	public void Color_tag_works_in_sections()
+	{
+		var text = SignText.FromSections(new[]
+		{
+			new TextSection("<color value='red'>Top", Position.TopLine, Mode.NormalHold),
+			new TextSection("Bottom", Position.BottomLine, Mode.NormalHold)
+		}, priority: true);
+
+		Assert.Equal("_01Z00_02A0_1B\"b_1C1Top_1B&b_1CCBottom_04", text.ToString());
+	}
+
+	[Fact]
+	public void Color_codes_in_sections_are_unchanged()
+	{
+		var text = SignText.FromSections(new[] { new TextSection(Colors.RED + "Top"), new TextSection("Bottom") }, priority: true);
+
+		Assert.Equal("_01Z00_02A0_1B0o_1C1Top_1B0oBottom_04", text.ToString());
+	}
+
+	[Fact]
+	public void Section_with_only_tags_is_left_out()
+	{
+		var text = SignText.FromSections(new[] { new TextSection("<color value='red'></color>"), new TextSection("Hi") }, priority: true);
+
+		Assert.Equal("_01Z00_02A0_1B0oHi_04", text.ToString());
+	}
+
+	[Fact]
+	public void Tags_do_not_count_towards_the_size()
+	{
+		Assert.Equal(5, new SignString("<color value='red'>Hot</color>", size: 5).Size);
+	}
+
+	[Theory]
+	[InlineData("<color value='red'>a</color> &lt;")]
+	[InlineData("Tom & Jerry")]
+	public void Text_read_from_the_sign_is_not_converted(string stored)
+	{
+		var text = new ReadText().ParseReply(ToReply($"AA\u001b0b{stored}"));
+		var value = new ReadString().ParseReply(ToReply($"G1{stored}"));
+
+		Assert.Equal(stored, text.Text);
+		Assert.Equal(stored, value.Text);
+	}
+
+	[Theory]
+	[InlineData("<color value='red'>a</color>")]
+	[InlineData("&lt; &amp;amp; Tom & Jerry 5 < 6")]
+	[InlineData("")]
+	[InlineData(null)]
+	public void Escaped_text_is_shown_as_it_is(string text)
+	{
+		Assert.Equal(text, new SignText(SignMarkup.Escape(text)).Text);
+	}
+
+	[Theory]
+	[InlineData("_1C3a<color value='red'>b</color>c", "_1C3a_1C1b_1C3c")]
+	[InlineData("_1CZFF8800a<color value='red'>b</color>c", "_1CZFF8800a_1C1b_1CZFF8800c")]
+	[InlineData("<color value='red'>a</color>_1C3b", "_1C1a_1C3b")]
+	[InlineData("<color value='red'>a_1C3b&amp;c</color>d", "_1C1a_1C3b&c_1C2d")]
+	[InlineData("<color value='red'>a_1C3b<color value='brown'>c</color>d</color>e", "_1C1a_1C3b_1C6c_1C3d_1C2e")]
+	public void Closing_a_tag_goes_back_to_the_last_color_code(string text, string expected)
+	{
+		AssertConverts(expected, text.Replace("_1C", "\u001C"));
 	}
 
 	[Theory]
@@ -172,6 +255,12 @@ public class MarkupTests
 		var markup = new SignMarkup(Colors.Rgb("FF8800"));
 
 		Assert.Equal(Colors.RED + "a" + Colors.Rgb("FF8800") + "b", markup.Convert("<color value='red'>a</color>b"));
+	}
+
+	private static byte[] ToReply(string data)
+	{
+		var body = $"\u0002{data}\u0003";
+		return Encoding.Latin1.GetBytes($"\u0001000{body}{body.Sum(c => c):X4}\u0004");
 	}
 
 	/// <summary>

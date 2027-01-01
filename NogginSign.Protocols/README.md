@@ -21,7 +21,7 @@ anything.
 ## What it supports
 
 - Messages with colours, fonts, speeds, modes and positions
-- Colour tags, such as `<color value="red">Hello</color>`, using `SignMarkup`
+- Colour tags, such as `<color value="red">Hello</color>`, in any message or string
 - Several sections in one message, such as a top and a bottom line
 - Stored texts and strings, so you can change a value without sending the whole message again
 - Small pictures, such as logos and icons

@@ -14,7 +14,7 @@ public class SignString : SizedSignFile
 
 	private readonly Packet _packet;
 
-	/// <param name="text">The data to show</param>
+	/// <param name="text">The data to show, which can have <see cref="SignMarkup"/> tags</param>
 	/// <param name="label">The label of the string on the sign. It must be different from the labels of the texts.</param>
 	/// <param name="size">
 	/// The most characters this can hold, up to 125. If this is not set it is 32, or longer if the data needs it.
@@ -22,18 +22,35 @@ public class SignString : SizedSignFile
 	/// to get an exception if a new value is too long.
 	/// </param>
 	public SignString(string text, string label = "1", int? size = null)
+		: this(new SignMarkup().Convert(text), label, size, isConverted: true)
+	{
+	}
+
+	/// <param name="isConverted">Always true. It makes this different from the public constructor, which converts tags.</param>
+	private SignString(string text, string label, int? size, bool isConverted)
 		: base(label, text, size, DefaultSize, MaxSize)
 	{
 		Text = text;
 		_packet = new Packet($"{CommandCodes.WRITE_STRING}{Label}{Text}");
 	}
 
+	/// <summary>
+	/// The data as it is sent, with its tags converted to codes
+	/// </summary>
 	public string Text { get; }
 
 	/// <summary>
 	/// Put this in the text of a <see cref="SignText"/> to show the string there
 	/// </summary>
 	public string InsertCode => PacketConstants.CALL_STRING + Label;
+
+	/// <summary>
+	/// Creates a string from data that is already in the sign's format, without looking for tags in it
+	/// </summary>
+	internal static SignString FromSignFormat(string text, string label)
+	{
+		return new SignString(text, label, null, isConverted: true);
+	}
 
 	public override string ToString()
 	{

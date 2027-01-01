@@ -269,16 +269,15 @@ _01Z00_02A0_1B0b_1C1Red _1C2green _1D01wide_1D00 _08l_04
 Not every sign has every colour, font and style. The manual says the symbols in `Characters` only work on BetaBrite 1036,
 AlphaPremiere 9000 and AlphaEclipse signs. On other signs, use a small [picture](#pictures) instead.
 
-`SignMarkup` turns tags into colour codes. The sign has no code for going back to the previous colour, so it sends
+Tags in a text or string are turned into colour codes. The sign has no code for going back to the previous colour, so it sends
 that colour again when a tag is closed:
 
 ```csharp
-var markup = new SignMarkup(defaultColor: Colors.GREEN);
-sign.Send(new SignText(markup.Convert("Hello <color value='red'>big</color> world"), mode: Mode.NormalHold, priority: true));
+sign.Send(new SignText($"{Colors.GREEN}Hello <color value='red'>big</color> world", mode: Mode.NormalHold, priority: true));
 ```
 
 ```text
-_01Z00_02A0_1B0bHello _1C1big_1C2 world_04
+_01Z00_02A0_1B0b_1C2Hello _1C1big_1C2 world_04
 ```
 
 This puts two lines in one section. They share a mode, but can have different colours:
@@ -661,7 +660,7 @@ We used an Aspect TeleCaster, a two-line sign with firmware XDF 4.31, at 38400 b
 - Sections with the same position take turns, and the other line stays as it is.
 - Fonts taller than 7 high don't fit on two lines. The sign quickly flashes between the lines instead.
 
-Colours, using `SignMarkup`:
+Colours, using tags:
 
 - Red, green and amber work, including nested tags and different colours on the top and bottom lines.
 - Text with no colour code has a colour that keeps changing. `Colors.AUTOCOLOR` goes back to that.

@@ -139,36 +139,27 @@ need a port. Use `--help` to see all the options.
 
 ## Colours
 
-Use `SignMarkup` to colour parts of a message with tags:
+Use tags to colour parts of a message:
 
 ```csharp
-var markup = new SignMarkup(defaultColor: Colors.GREEN);
-var text = markup.Convert("Hello <color value=\"red\">big</color> world");
-sign.Send(new SignText(text, priority: true));
+sign.Send(new SignText($"{Colors.GREEN}Hello <color value=\"red\">big</color> world", priority: true));
 ```
+
+They work in `SignText`, `TextSection` and `SignString`, and in the example app and the command line tool.
 
 The value is six hex digits, such as `FF8800`, or one of these names: `red`, `green`, `amber`, `dimred`,
 `dimgreen`, `brown`, `orange`, `yellow`, `rainbow1`, `rainbow2`, `mix` or `auto`. Not every sign has every
 colour. The manual lists hex colours as Alpha 3.0 only, and other signs may show the digits as text. An Aspect
 TeleCaster does, so use a name if you aren't sure.
 
-- Tags can be nested. Closing one goes back to the colour around it, or to the default colour if there isn't one.
+- Tags can be nested. Closing one goes back to the colour around it. If there isn't one, it goes back to the last
+  code from `Colors` in the message, such as the green above, or to `Colors.AUTOCOLOR`.
 - The end of a line closes any tags that are still open.
-- The default colour isn't added to text before the first tag. It is `Colors.AUTOCOLOR` if you don't choose one.
 - Tags with mistakes in them are left in the message, so you can see them on the sign.
-- To show a tag as text, use `&lt;`, `&gt;` and `&amp;` for `<`, `>` and `&`.
-
-For messages with [several sections](#two-lines), convert them together, so that a colour doesn't carry on into
-the next one:
-
-```csharp
-var sections = markup.ConvertSections(new[]
-{
-    new TextSection("<color value='red'>Hello</color>", Position.TopLine, Mode.NormalHold),
-    new TextSection("World", Position.BottomLine, Mode.NormalHold)
-});
-sign.Send(SignText.FromSections(sections, priority: true));
-```
+- To show a tag as text, use `&lt;`, `&gt;` and `&amp;` for `<`, `>` and `&`. `SignMarkup.Escape(text)` does this
+  for you. Use it for text that you didn't write, such as from a user.
+- In a message with [several sections](#two-lines), a tag's colour doesn't carry on into the next section.
+- Text that is read back from the sign has the codes that were sent, not the tags.
 
 You can also put the codes from `Colors` straight into a message, as the next example does.
 
