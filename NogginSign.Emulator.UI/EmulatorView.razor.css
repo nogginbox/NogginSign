@@ -23,8 +23,17 @@
 	background: var(--connected);
 }
 
+.heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0 1rem;
+	margin-bottom: 0.75rem;
+}
+
 h2 {
-	margin: 0 0 0.75rem;
+	margin: 0;
 	font-size: 1.1rem;
 }
 
@@ -44,35 +53,4 @@ pre {
 	margin: 0;
 	padding: 0;
 	list-style: none;
-}
-
-.log li {
-	display: flex;
-	gap: 1rem;
-	padding: 0.5rem 0;
-	border-top: 1px solid var(--line);
-}
-
-.log div {
-	min-width: 0;
-}
-
-.log code {
-	/* The spaces in a message matter, and a picture is one long word */
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-}
-
-.log time,
-.log p {
-	color: var(--muted);
-	font-size: 0.9rem;
-}
-
-.log p {
-	margin: 0.2rem 0 0;
-}
-
-.log .rejected p {
-	color: var(--error);
 }

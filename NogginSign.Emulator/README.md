@@ -25,7 +25,8 @@ sign.Send(new SignText("Hello", priority: true));
 The sign is at `http://nogginsign-emulator.localhost:5210`, or on another port if that one is in use. The terminal shows the
 address, and a plain one to use if your browser doesn't support `.localhost` names.
 
-The page also lists everything that the sign receives, and says why if it doesn't accept something.
+The page also lists everything that the sign receives, with what each part means, and says why if it doesn't accept
+something. Turn on "Show as sent" to see the packets without the explanations.
 
 ## Options
 

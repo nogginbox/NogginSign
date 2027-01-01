@@ -87,22 +87,19 @@ internal class TextLayout
 
 	private void Add(string text, bool isString)
 	{
-		for (var i = 0; i < text.Length; i++)
+		foreach (var part in TextPart.Split(text))
 		{
-			var character = text[i];
-			if (character >= ' ')
+			if (!part.IsCode)
 			{
-				AddCharacter(character);
+				AddCharacters(part.Raw);
 				continue;
 			}
 
-			// The codes that are followed by another character
-			var next = i + 1 < text.Length ? text[i + 1] : '\0';
-			switch (character)
+			var next = part.FirstArgument;
+			switch (part.Code)
 			{
 				case '\u0007':
 					_flashes = next == '1';
-					i++;
 					break;
 
 				case '\u0008':
@@ -111,7 +108,6 @@ internal class TextLayout
 					{
 						AddCharacter('0');
 					}
-					i++;
 					break;
 
 				case '\u0009':
@@ -120,7 +116,6 @@ internal class TextLayout
 
 				case '\u000B':
 					AddCharacters(_sign.FormatDate(next));
-					i++;
 					break;
 
 				case '\u000C':
@@ -136,7 +131,6 @@ internal class TextLayout
 					{
 						Add(value.Data, isString: true);
 					}
-					i++;
 					break;
 
 				case '\u0013':
@@ -145,27 +139,23 @@ internal class TextLayout
 
 				case '\u0014':
 					AddPicture(next);
-					i++;
 					break;
 
 				case >= '\u0015' and <= '\u0019':
-					_speed = character - '\u0014';
+					_speed = part.Code - '\u0014';
 					Current.Speed = _speed;
 					break;
 
 				case '\u001A':
 					_font = next;
 					_bold = next is '2' or '4' or '>';
-					i++;
 					break;
 
 				case '\u001B' when !isString:
-					var modeLength = i + 2 < text.Length && text[i + 2] == 'n' ? 2 : 1;
-					if (i + 1 + modeLength < text.Length)
+					if (part.TryGetMode(out var position, out var mode))
 					{
-						StartSection(next, text.Substring(i + 2, modeLength));
+						StartSection(position, mode);
 					}
-					i += 1 + modeLength;
 					break;
 
 				case '\u001C':
@@ -174,18 +164,14 @@ internal class TextLayout
 					{
 						_color = next;
 					}
-					i++;
 					break;
 
 				case '\u001D':
-					var isOn = i + 2 < text.Length && text[i + 2] == '1';
-					SetStyle(next, isOn);
-					i += 2;
+					SetStyle(next, isOn: part.Argument.EndsWith('1'));
 					break;
 
 				case '\u001E':
 					_fixedWidth = next == '1';
-					i++;
 					break;
 			}
 		}

@@ -1,0 +1,65 @@
+@* One packet in the log, as tokens or the way it was sent *@
+
+<li class="@(Entry.Packet.Error != null ? "rejected" : null)">
+	<time>@Entry.Time.ToString("HH:mm:ss")</time>
+	<div>
+		@if (ShowRaw)
+		{
+			<code class="raw">@Entry.Packet.Contents</code>
+		}
+		else
+		{
+			<div class="tokens">
+				@foreach (var token in Entry.Packet.Tokens)
+				{
+					@if (token.Kind == TokenKind.Pixels)
+					{
+						<details class="token value">
+							<summary>@token.Meaning</summary>
+							<code>@token.Code.Replace("_0D", "\n")</code>
+						</details>
+					}
+					else
+					{
+						<span class="token @token.Kind.ToString().ToLowerInvariant()">
+							@* A space on its own would look like nothing was there *@
+							<code>@(token.Code == " " ? "␣" : token.Code)</code>
+							@if (token.Color != null)
+							{
+								<span class="led @token.Color"></span>
+							}
+							@if (token.Meaning != null)
+							{
+								<span class="meaning">@token.Meaning</span>
+							}
+						</span>
+					}
+				}
+			</div>
+		}
+
+		@if (Entry.Packet.Error != null)
+		{
+			<p>Not accepted: @Entry.Packet.Error</p>
+		}
+		else if (Entry.Packet.Reply != null)
+		{
+			<p>Replied</p>
+		}
+	</div>
+</li>
+
+@code {
+	private (LogEntry, bool) _rendered;
+
+	[Parameter, EditorRequired]
+	public required LogEntry Entry { get; set; }
+
+	[Parameter]
+	public bool ShowRaw { get; set; }
+
+	// A packet never changes, so the rest of the log doesn't need to be drawn again when one is added
+	protected override bool ShouldRender() => _rendered != (Entry, ShowRaw);
+
+	protected override void OnAfterRender(bool firstRender) => _rendered = (Entry, ShowRaw);
+}

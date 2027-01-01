@@ -73,6 +73,9 @@ that arrive, and returns each packet with its error and reply.
 - It only listens on this computer, and rejects requests for other host names. Only one emulator can run
   at a time, because the pipe has one name.
 
+- The log shows each packet as tokens from `PacketTokenizer`, with the code and its meaning. `TextPart` splits the codes in a
+  text, and the display uses it too, so that the log and the sign always agree.
+
 Some of the sign's behaviour is a guess, because the notes don't cover it:
 
 - The size of text `A` before any memory is allocated
@@ -94,6 +97,7 @@ This is a suggested order. The full task list is in the issue.
 5. **Done:** build the Blazor UI, with the sign and a log of packets.
 6. **Done:** package it as a .NET tool that uses a free port, opens the browser and only accepts connections from the same computer.
 7. **Done:** add it to the WinUI app and the CLI, and write the README section.
+8. **Done:** split the packets in the log into tokens, with what each one means.
 
 ### Open questions
 
@@ -126,6 +130,8 @@ None at the moment.
   both apps with the emulator.
 - 2026-12-31 — Gave the page a `.localhost` address and a port that is usually the same.
 - 2027-01-01 — The WinUI app only lists the emulator if it's running when the app opens or Refresh is pressed.
+- 2027-01-01 — Split the packets in the log into tokens. An underscore that isn't part of a code is now kept in the log, so
+  that you can see where the mistake is.
 
 ---
 

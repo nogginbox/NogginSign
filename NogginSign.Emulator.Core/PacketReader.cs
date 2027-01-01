@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace NogginSign.Emulator;
 
@@ -37,14 +38,21 @@ internal class PacketReader
 		{
 			if (!Uri.IsHexDigit(character))
 			{
+				// Keep what was sent, so that the log can show where the mistake is
 				_malformed = true;
+				AddDecoded(Packet.BadUnderscore, isControl: false);
+				foreach (var digit in _escape[1..])
+				{
+					AddDecoded(digit, isControl: false);
+				}
+				_escape = "";
 				if (character == '_')
 				{
+					_escape = "_";
 					// This one could still start a control code, such as the end of the packet
 					return null;
 				}
 
-				_escape = "";
 				return AddDecoded(character, isControl: character < ' ');
 			}
 
@@ -111,4 +119,18 @@ internal class PacketReader
 /// <param name="Contents">Everything between the start of header and the end of transmission</param>
 /// <param name="ThreeByte">Was it in the 3-byte format, which the reply should use too</param>
 /// <param name="Malformed">Was there an underscore that didn't start a control code</param>
-internal record Packet(string Contents, bool ThreeByte, bool Malformed);
+internal record Packet(string Contents, bool ThreeByte, bool Malformed)
+{
+	/// <summary>
+	/// Stands for an underscore that didn't start a control code. An underscore that was sent properly is only an underscore.
+	/// </summary>
+	public const char BadUnderscore = '\uE000';
+
+	/// <summary>
+	/// Shows control codes and underscores like _1B, and a bad underscore as it was sent
+	/// </summary>
+	public static string ToThreeByteFormat(string text)
+	{
+		return Regex.Replace(text, @"[\x00-\x1F_]", match => $"_{(int)match.Value[0]:X2}").Replace(BadUnderscore, '_');
+	}
+}

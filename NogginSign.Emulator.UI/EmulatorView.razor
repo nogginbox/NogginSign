@@ -11,7 +11,10 @@
 	</p>
 
 	<section>
-		<h2>Received</h2>
+		<div class="heading">
+			<h2>Received</h2>
+			<label><input type="checkbox" @bind="_showRaw" /> Show as sent</label>
+		</div>
 		@if (_log.Count == 0)
 		{
 			<p>Nothing yet. To send a message to this sign, use <code>EmulatorSign</code> in your app:</p>
@@ -24,20 +27,7 @@ sign.Send(new SignText("Hello", priority: true));</code></pre>
 			<ol class="log" aria-label="Packets, newest first">
 				@foreach (var entry in _log)
 				{
-					<li @key="entry" class="@(entry.Packet.Error != null ? "rejected" : null)">
-						<time>@entry.Time.ToString("HH:mm:ss")</time>
-						<div>
-							<code>@entry.Packet.Contents</code>
-							@if (entry.Packet.Error != null)
-							{
-								<p>Not accepted: @entry.Packet.Error</p>
-							}
-							else if (entry.Packet.Reply != null)
-							{
-								<p>Replied</p>
-							}
-						</div>
-					</li>
+					<LogRow @key="entry" Entry="entry" ShowRaw="_showRaw" />
 				}
 			</ol>
 		}
@@ -46,6 +36,7 @@ sign.Send(new SignText("Hello", priority: true));</code></pre>
 
 @code {
 	private IReadOnlyList<LogEntry> _log = [];
+	private bool _showRaw;
 
 	protected override void OnInitialized()
 	{

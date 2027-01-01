@@ -119,18 +119,19 @@ public class EmulatedSign
 
 	private ReceivedPacket Handle(Packet packet)
 	{
-		var shown = ToThreeByteFormat(packet.Contents);
+		var shown = Packet.ToThreeByteFormat(packet.Contents);
+		var tokens = PacketTokenizer.Split(packet.Contents);
 		if (packet.Malformed)
 		{
 			_errors |= IllegalCommandError;
-			return new ReceivedPacket(shown, "An underscore doesn't start a control code. Send it as _5F.", null);
+			return new ReceivedPacket(shown, tokens, "An underscore doesn't start a control code. Send it as _5F.", null);
 		}
 
 		// A type code, an address that this sign ignores, then one or more commands
 		var parts = packet.Contents.Split('\u0002');
 		if (parts.Length < 2 || !parts[0].Split(',').Any(IsForThisSign))
 		{
-			return new ReceivedPacket(shown, "Not for this type of sign", null);
+			return new ReceivedPacket(shown, tokens, "Not for this type of sign", null);
 		}
 
 		string? error = null;
@@ -153,7 +154,7 @@ public class EmulatedSign
 			}
 		}
 
-		return new ReceivedPacket(shown, error, reply.Count > 0 ? reply.ToArray() : null);
+		return new ReceivedPacket(shown, tokens, error, reply.Count > 0 ? reply.ToArray() : null);
 	}
 
 	private static bool IsForThisSign(string header)
@@ -319,7 +320,7 @@ public class EmulatedSign
 				return null;
 
 			default:
-				return $"The emulator doesn't have special function {ToThreeByteFormat(data)}";
+				return $"The emulator doesn't have special function {Packet.ToThreeByteFormat(data)}";
 		}
 	}
 
@@ -451,12 +452,7 @@ public class EmulatedSign
 	{
 		var body = $"\u0002{data}\u0003";
 		var reply = $"\u0001000{body}{body.Sum(c => c) & 0xFFFF:X4}\u0004";
-		return Encoding.Latin1.GetBytes(threeByte ? ToThreeByteFormat(reply) : new string('\0', 20) + reply);
-	}
-
-	private static string ToThreeByteFormat(string text)
-	{
-		return Regex.Replace(text, @"[\x00-\x1F_]", match => $"_{(int)match.Value[0]:X2}");
+		return Encoding.Latin1.GetBytes(threeByte ? Packet.ToThreeByteFormat(reply) : new string('\0', 20) + reply);
 	}
 
 	private static bool TryParseHex(string text, out int value)
