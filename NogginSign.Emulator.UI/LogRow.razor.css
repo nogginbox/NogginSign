@@ -1,0 +1,116 @@
+li {
+	display: flex;
+	gap: 1rem;
+	padding: 0.6rem 0;
+	border-top: 1px solid var(--line);
+}
+
+li > div {
+	min-width: 0;
+}
+
+time,
+p {
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+
+time {
+	/* Lines up with the text in the first row of tokens */
+	padding-top: 0.15rem;
+}
+
+p {
+	margin: 0.3rem 0 0;
+}
+
+.rejected p {
+	color: var(--error);
+}
+
+code {
+	font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+	font-size: 0.85rem;
+	/* The spaces in a message matter */
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.tokens {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 0.35rem;
+}
+
+.token {
+	--token: var(--muted);
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: 0.1rem 0.55rem;
+	border: 1px solid color-mix(in srgb, var(--token) 45%, transparent);
+	border-radius: 0.5rem;
+	background: color-mix(in srgb, var(--token) 9%, transparent);
+	font-size: 0.85rem;
+}
+
+.token code {
+	color: var(--token);
+}
+
+.command {
+	--token: light-dark(#1f5fbf, #86b4ff);
+}
+
+.label {
+	--token: light-dark(#8a5a00, #e5b567);
+}
+
+.format {
+	--token: light-dark(#7a3fb0, #c9a2f2);
+}
+
+.unknown {
+	--token: var(--error);
+	border-style: dashed;
+}
+
+/* The message itself stands out from the codes around it */
+.text {
+	--token: var(--text);
+	border-color: var(--text);
+}
+
+.text code {
+	font-weight: 600;
+}
+
+.led {
+	flex: none;
+	width: 0.6rem;
+	height: 0.6rem;
+	border-radius: 50%;
+}
+
+.led.red {
+	background: #ff2a1a;
+}
+
+.led.green {
+	background: #22b83a;
+}
+
+.led.amber {
+	background: #ffae1f;
+}
+
+details.token {
+	display: block;
+}
+
+summary {
+	cursor: pointer;
+}

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<base href="/" />
+	<title>NogginSign emulator</title>
+	<link rel="icon" href="@Assets["icon.svg"]" type="image/svg+xml" />
+	<link rel="stylesheet" href="@Assets["app.css"]" />
+	<link rel="stylesheet" href="@Assets["NogginSign.Emulator.styles.css"]" />
+</head>
+<body>
+	<Routes @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+	<div id="components-reconnect-modal"><p>The emulator has stopped. Start it again, then reload this page.</p></div>
+	<script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>

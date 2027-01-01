@@ -33,6 +33,8 @@ using var sign = new Sign("COM6");
 sign.Connect();
 ```
 
+To try them without a sign, use `new EmulatorSign()` with the [emulator](../README.md#try-it-without-a-sign).
+
 Under each example is what it sends. To see this without a sign, use `new FakeSign()`. Its `Send` returns
 the packet and doesn't send anything.
 
@@ -666,6 +668,8 @@ Colours, using tags:
 - Text with no colour code has a colour that keeps changing. `Colors.AUTOCOLOR` goes back to that.
 - `Colors.Rgb` doesn't work. The sign shows the digits as text, so `Colors.Rgb("00FF00")` before `K` shows `00FF00K`.
   It still stores the code, so the message reads back the same as it was sent.
+
+The 5 high font only has capitals, so lower case text is shown in capitals.
 
 [Reading from the sign](#read-from-the-sign):
 

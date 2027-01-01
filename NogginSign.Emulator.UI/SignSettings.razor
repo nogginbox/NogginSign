@@ -1,0 +1,65 @@
+@* A button that opens a popup for changing the sign's size *@
+@inject SignDisplay Display
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<button type="button" aria-haspopup="dialog" @onclick="Open">Settings</button>
+
+<dialog @ref="_dialog" aria-labelledby="settings-title">
+	<form @onsubmit="Save">
+		<h2 id="settings-title">Settings</h2>
+		<label>
+			Width in pixels
+			<input type="number" required min="@SignDisplay.MinWidth" max="@SignDisplay.MaxWidth" @bind="_width" />
+		</label>
+		<label>
+			Height in pixels
+			<input type="number" required min="@SignDisplay.MinHeight" max="@SignDisplay.MaxHeight" aria-describedby="height-hint" @bind="_height" />
+		</label>
+		<p id="height-hint">8 fits one line of text, and 16 fits two.</p>
+		<div class="buttons">
+			<button type="button" @onclick="Close">Cancel</button>
+			<button type="submit">Save</button>
+		</div>
+	</form>
+</dialog>
+
+@code {
+	private ElementReference _dialog;
+	private IJSObjectReference? _module;
+	private int _width;
+	private int _height;
+
+	private async Task Open()
+	{
+		(_width, _height) = (Display.Width, Display.Height);
+		_module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/NogginSign.Emulator.UI/dialog.js");
+		await _module.InvokeVoidAsync("open", _dialog);
+	}
+
+	private async Task Close()
+	{
+		await _module!.InvokeVoidAsync("close", _dialog);
+	}
+
+	// The browser only submits sizes that are in range
+	private async Task Save()
+	{
+		Display.Resize(_width, _height);
+		await Close();
+	}
+
+	public async ValueTask DisposeAsync()
+	{
+		if (_module != null)
+		{
+			try
+			{
+				await _module.DisposeAsync();
+			}
+			catch (JSDisconnectedException)
+			{
+			}
+		}
+	}
+}

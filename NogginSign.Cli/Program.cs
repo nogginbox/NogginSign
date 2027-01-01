@@ -1,4 +1,4 @@
-using NogginSign.Protocols;
+﻿using NogginSign.Protocols;
 using NogginSign.Protocols.Alpha;
 using NogginSign.Protocols.Alpha.Constants;
 using NogginSign.Protocols.Exceptions;
@@ -40,6 +40,7 @@ Options for send:
                                Both use the same colour, font and mode. The mode is NormalHold by default.
 
 Options for everything except ports:
+  --port <name>                The sign's port, such as COM6, or emulator to use the NogginSign emulator
   --dry-run                    Show the packet without sending it. No port is needed.";
 
 var colors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -235,7 +236,8 @@ static async Task Send(Dictionary<string, string> options, params ISignCommand[]
 		return;
 	}
 
-	using var sign = await Connect(options);
+	var sign = await Connect(options);
+	using var connection = sign as IDisposable;
 	foreach (var command in commands)
 	{
 		Console.WriteLine($"Sent to {options["--port"]}: {sign.Send(command)}");
@@ -245,11 +247,18 @@ static async Task Send(Dictionary<string, string> options, params ISignCommand[]
 	await Task.Delay(500);
 }
 
-static async Task<Sign> Connect(Dictionary<string, string> options)
+static async Task<ISign> Connect(Dictionary<string, string> options)
 {
 	if (!options.TryGetValue("--port", out var portName))
 	{
-		throw new ArgumentException("Give the sign's port, such as --port COM6. Use the ports command to list them.");
+		throw new ArgumentException("Give the sign's port, such as --port COM6, or --port emulator. Use the ports command to list the serial ports.");
+	}
+
+	if (portName.Equals("emulator", StringComparison.OrdinalIgnoreCase))
+	{
+		var emulator = new EmulatorSign();
+		emulator.Connect();
+		return emulator;
 	}
 
 	var sign = new Sign(portName);
@@ -289,7 +298,8 @@ static async Task<int> ShowText(string label, Dictionary<string, string> options
 		return 0;
 	}
 
-	using var sign = await Connect(options);
+	var sign = await Connect(options);
+	using var connection = sign as IDisposable;
 	var text = sign.Read(request);
 	if (text.Text.Length == 0)
 	{
@@ -311,7 +321,8 @@ static async Task<int> ShowString(string label, Dictionary<string, string> optio
 		return 0;
 	}
 
-	using var sign = await Connect(options);
+	var sign = await Connect(options);
+	using var connection = sign as IDisposable;
 	var value = sign.Read(request);
 	if (value.Text.Length == 0)
 	{
@@ -323,7 +334,7 @@ static async Task<int> ShowString(string label, Dictionary<string, string> optio
 }
 
 // The sign gives the same reply for an empty file and one that doesn't exist, so look for it in the memory configuration
-static int ShowEmpty(Sign sign, string label, MemoryFileType type)
+static int ShowEmpty(ISign sign, string label, MemoryFileType type)
 {
 	var name = type.ToString().ToLowerInvariant();
 	if (type == MemoryFileType.Text && label == "0")
@@ -351,7 +362,8 @@ static async Task ShowInfo(Dictionary<string, string> options)
 		return;
 	}
 
-	using var sign = await Connect(options);
+	var sign = await Connect(options);
+	using var connection = sign as IDisposable;
 
 	// First, because a request the sign doesn't have could add an error
 	Console.WriteLine($"Serial errors: {sign.Read(new ReadSerialErrors())}");

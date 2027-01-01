@@ -64,6 +64,32 @@ easy to mix up, because the pins are mirrored on the back of the plug.
 
 Only use RS232 levels. A USB to TTL serial adapter (3.3 V or 5 V) isn't the same thing and won't work.
 
+## Try it without a sign
+
+The emulator shows a sign in your browser. It copies an Aspect TeleCaster, and doesn't need any drivers. It should work on
+Windows, macOS and Linux, but has only been tested on Windows so far. Install it and start it:
+
+```
+dotnet tool install -g NogginSign.Emulator
+nogginsign-emulator
+```
+
+Then use `EmulatorSign` in place of `Sign`:
+
+```csharp
+using var sign = new EmulatorSign();
+sign.Connect();
+sign.Send(new SignText($"{Colors.RED}Hello", priority: true));
+```
+
+The sign is at `http://nogginsign-emulator.localhost:5210`, unless that port is in use.
+
+The page also lists what the sign receives, with what each part means, and says why if it doesn't accept something. Use the
+Settings button to change the sign's size in pixels, or start it with a size, such as `nogginsign-emulator --width 96 --height 8` for a small one-line sign. The
+[emulator's README](NogginSign.Emulator/README.md) has the other options, and what is different from a real sign.
+
+To run it from this repository instead, use `dotnet run --project NogginSign.Emulator`.
+
 ## Example app
 
 `NogginSign.ExampleWinUI` is a WinUI 3 app for Windows that writes messages and sends them to a sign. It
@@ -76,6 +102,9 @@ dotnet run --project NogginSign.ExampleWinUI
 Type your message on the sign at the top. It shows the message's text and colour, but not its font, mode
 or position. Put `{}` in the message to show a value there, which you can then update without sending the
 message again.
+
+Choose the sign's port at the bottom. "NogginSign emulator" is also in the list if [it's running](#try-it-without-a-sign). Press
+Refresh if you start it after the app.
 
 Turn on "Two lines" to type a top line and a bottom line, each with its own colour, font and mode. Only fonts
 up to 7 high are listed then, because taller ones don't fit on two lines.
@@ -133,6 +162,8 @@ messages stored on the sign.
 `info` shows the sign's firmware, settings, memory and stored files. `read-text` and `read-string` show one
 of those files. Use `read-text 0` for the message from `send`. Control codes are shown the way they are
 sent, such as `_1C1` for red.
+
+Use `--port emulator` with any of these to send to the [emulator](#try-it-without-a-sign).
 
 Add `--dry-run` to any command except `ports` to see the packet without sending it, which doesn't
 need a port. Use `--help` to see all the options.

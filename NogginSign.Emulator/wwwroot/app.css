@@ -1,0 +1,33 @@
+:root {
+	color-scheme: light dark;
+	--page: light-dark(#f6f6f7, #17171a);
+	--text: light-dark(#1d1d20, #ececee);
+	--muted: light-dark(#5c5c63, #a5a5ad);
+	--panel: light-dark(#e9e9ec, #232327);
+	--line: light-dark(#d9d9de, #35353b);
+	--connected: light-dark(#1b8a3a, #3ecf63);
+	--error: light-dark(#b3261e, #ff8a80);
+}
+
+body {
+	margin: 0;
+	background: var(--page);
+	color: var(--text);
+	font: 1rem/1.5 system-ui, sans-serif;
+}
+
+/* Blazor adds these classes when it loses its connection to the emulator */
+#components-reconnect-modal {
+	display: none;
+}
+
+#components-reconnect-modal.components-reconnect-show,
+#components-reconnect-modal.components-reconnect-failed,
+#components-reconnect-modal.components-reconnect-rejected {
+	display: block;
+	position: fixed;
+	inset: auto 0 0;
+	padding: 0.5rem 1.5rem;
+	background: var(--text);
+	color: var(--page);
+}

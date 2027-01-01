@@ -54,7 +54,7 @@ public sealed partial class MainWindow : Window
 		new Item<string>("Full fancy", Charsets.FULL_HEIGHT_FANCY),
 	}).ToList();
 
-	private Sign _sign;
+	private ISign _sign;
 
 	private string _signPortName;
 
@@ -94,7 +94,7 @@ public sealed partial class MainWindow : Window
 		UpdateControls();
 
 		Root.Loaded += async (sender, e) => await RefreshPorts();
-		Closed += (sender, e) => _sign?.Dispose();
+		Closed += (sender, e) => (_sign as IDisposable)?.Dispose();
 	}
 
 	private void SetUpLine(SignLine line, ComboBox colorBox, ComboBox fontBox, List<SignColor> colors)
@@ -156,7 +156,7 @@ public sealed partial class MainWindow : Window
 			var ports = await Task.Run(SerialPortInfo.GetAll);
 			SignPort.ItemsSource = ports;
 			SignPort.SelectedItem = ports.FirstOrDefault(p => p.PortName == selectedPortName) ?? ports.FirstOrDefault();
-			ShowStatus(ports.Count == 0 ? "No serial ports found. Plug in the sign and press Refresh." : "");
+			ShowStatus(ports.Count == 0 ? "No serial ports found. Plug in the sign or start the emulator, then press Refresh." : "");
 		}
 		catch (Exception ex)
 		{
@@ -373,8 +373,8 @@ public sealed partial class MainWindow : Window
 	{
 		if (_sign == null || _signPortName != portName)
 		{
-			_sign?.Dispose();
-			_sign = new Sign(portName);
+			(_sign as IDisposable)?.Dispose();
+			_sign = portName == SerialPortInfo.Emulator.PortName ? new EmulatorSign() : new Sign(portName);
 			_signPortName = portName;
 		}
 
@@ -395,7 +395,7 @@ public sealed partial class MainWindow : Window
 			_ = sending.ContinueWith(t =>
 			{
 				_ = t.Exception;
-				sign.Dispose();
+				(sign as IDisposable)?.Dispose();
 			}, TaskScheduler.Default);
 			throw new TimeoutException($"{portName} is not responding. Is the sign on a different port?");
 		}

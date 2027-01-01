@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>NogginSign.Emulator</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- This doesn't use NogginSign.Protocols, so that a mistake there isn't copied here and hidden -->
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="NogginSign.Tests" />
+  </ItemGroup>
+
+</Project>
